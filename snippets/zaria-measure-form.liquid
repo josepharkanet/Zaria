@@ -72,6 +72,11 @@
   .zmm__mode:hover{border-color:var(--zf-line-hover);color:#161616}
   .zmm__mode input{accent-color:var(--wine,#7a1f34);width:16px;height:16px;margin:0}
   .zmm__mode.is-active{border-color:var(--wine,#7a1f34);color:#161616;background:#fbf7f8}
+  {%- comment -%}A side that cannot be bought is still shown, greyed and saying why.{%- endcomment -%}
+  .zmm__mode.is-shut{cursor:default;color:#a39b91;background:#faf8f6;border-color:#ece8e2}
+  .zmm__mode.is-shut:hover{border-color:#ece8e2;color:#a39b91}
+  .zmm__mode.is-shut input{opacity:.4}
+  .zmm__shut{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#a39b91}
   .zmm__panel{margin-top:18px}
   .zmm__panel[hidden]{display:none}
   .zmm select,.zmm textarea{width:100%;box-sizing:border-box;font-family:inherit;font-size:var(--zf-size);
@@ -184,17 +189,49 @@
     .zmm__top, .zmm__head and .zmm__sub are gone with them.
   {%- endcomment -%}
 
+  {%- comment -%}
+    The two ways of buying are two real variants under the option "Size Type", and either can
+    be closed on its own. The Coming Soon pieces are closed ready-to-wear and open made to
+    order (client, 2026-12-08: "made to order is available only rtw is not avaialbel"), so the
+    radio has to say which side is shut rather than let a customer fill in a size and meet a
+    refusal at the cart.
+
+    Availability is read off the variant that carries each option value, so this holds for any
+    piece either way round, and for a piece with neither closed it changes nothing.
+  {%- endcomment -%}
+  {%- assign zmm_ready_ok = false -%}
+  {%- assign zmm_cust_ok = false -%}
+  {%- for zmm_v in product.variants -%}
+    {%- if zmm_v.title contains 'Ready to Wear' and zmm_v.available -%}{%- assign zmm_ready_ok = true -%}{%- endif -%}
+    {%- if zmm_v.title contains 'Made to Order' and zmm_v.available -%}{%- assign zmm_cust_ok = true -%}{%- endif -%}
+  {%- endfor -%}
+  {%- comment -%}
+    A piece with no Size Type option has one variant and neither name, so nothing would read as
+    open and both radios would be shut. Where neither name is found, both stand as they were.
+  {%- endcomment -%}
+  {%- if zmm_ready_ok == false and zmm_cust_ok == false -%}
+    {%- assign zmm_ready_ok = true -%}
+    {%- assign zmm_cust_ok = true -%}
+  {%- endif -%}
+  {%- comment -%}One side shut picks the other, so the page opens on the one that can be bought.{%- endcomment -%}
+  {%- assign zmm_ready_on = false -%}
+  {%- assign zmm_cust_on = false -%}
+  {%- if zmm_nocust or zmm_cust_ok == false -%}{%- assign zmm_ready_on = true -%}{%- endif -%}
+  {%- if zmm_customonly or zmm_ready_ok == false -%}{%- assign zmm_cust_on = true -%}{%- endif -%}
+
   <div class="zmm__modes"{% if zmm_nocust or zmm_customonly %} hidden{% endif %}>
     {%- unless zmm_customonly -%}
-    <label class="zmm__mode" data-zmm-modelabel>
-      <input type="radio" name="properties[Size Type]" value="Ready to Wear" data-zmm-mode="ready" required{% if zmm_nocust %} checked{% endif %}>
+    <label class="zmm__mode{% unless zmm_ready_ok %} is-shut{% endunless %}" data-zmm-modelabel>
+      <input type="radio" name="properties[Size Type]" value="Ready to Wear" data-zmm-mode="ready" required{% if zmm_ready_on %} checked{% endif %}{% unless zmm_ready_ok %} disabled{% endunless %}>
       Ready to Wear
+      {%- unless zmm_ready_ok -%}<span class="zmm__shut">Available soon</span>{%- endunless -%}
     </label>
     {%- endunless -%}
     {%- unless zmm_nocust -%}
-    <label class="zmm__mode" data-zmm-modelabel>
-      <input type="radio" name="properties[Size Type]" value="Made to Order" data-zmm-mode="custom"{% if zmm_customonly %} checked{% endif %}>
+    <label class="zmm__mode{% unless zmm_cust_ok %} is-shut{% endunless %}" data-zmm-modelabel>
+      <input type="radio" name="properties[Size Type]" value="Made to Order" data-zmm-mode="custom"{% if zmm_cust_on %} checked{% endif %}{% unless zmm_cust_ok %} disabled{% endunless %}>
       Made to Order
+      {%- unless zmm_cust_ok -%}<span class="zmm__shut">Available soon</span>{%- endunless -%}
     </label>
     {%- endunless -%}
   </div>
