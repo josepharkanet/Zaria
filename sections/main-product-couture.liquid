@@ -95,9 +95,6 @@
   if fv.inventory_management != blank and fv.inventory_quantity <= 0
     assign is_restock = true
   endif
-  unless product.available
-    assign is_restock = true
-  endunless
 
   comment
     A piece cut to order is never between rolls: it is made when it is
@@ -108,6 +105,17 @@
   if is_madetoorder
     assign is_restock = false
   endif
+
+  comment
+    Unless every variant is closed, which is the one thing a made-to-order route cannot argue
+    with: if nothing on the piece can be bought then nothing on the piece can be bought, and
+    it says so. This is how the Coming Soon collection is held back (client, 2026-12-08) -
+    stock to zero and the policy set to refuse, on both the ready-to-wear and the made-to-order
+    variant. Last, so it has the final word over the exemption above.
+  endcomment
+  unless product.available
+    assign is_restock = true
+  endunless
 
   assign is_fabric = false
   assign qty_min = 1

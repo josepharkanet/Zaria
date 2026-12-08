@@ -64,8 +64,12 @@
 {%- if pc_variant.inventory_management != blank and pc_variant.inventory_quantity <= 0 -%}
   {%- assign pc_restock = true -%}
 {%- endif -%}
-{%- if product.available == false -%}{%- assign pc_restock = true -%}{%- endif -%}
 {%- if pc_madetoorder -%}{%- assign pc_restock = false -%}{%- endif -%}
+{%- comment -%}
+  Last word: a piece with every variant closed cannot be bought by any route, made to order
+  included, so it says "Available soon" whatever its tags claim. See main-product-couture.
+{%- endcomment -%}
+{%- if product.available == false -%}{%- assign pc_restock = true -%}{%- endif -%}
 <product-card
   class="product-card{% if pc_restock %} product-card--restock{% endif %}"
   {% if reveal %}
