@@ -400,6 +400,9 @@
     font-size:12px;letter-spacing:.22em;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s;border-radius:0}
   #shopify-section-{{ section.id }} .zpdp__atc:hover{background:#2e2e2e}
   #shopify-section-{{ section.id }} .zpdp__atc[disabled]{background:#c9c9c9;border-color:#c9c9c9;cursor:not-allowed}
+  {%- comment -%}The enquire button wears the Add to Cart shape, with the WhatsApp mark beside the words.{%- endcomment -%}
+  #shopify-section-{{ section.id }} .zpdp__enquire{gap:11px;text-decoration:none}
+  #shopify-section-{{ section.id }} .zpdp__enquire svg{width:18px;height:18px;flex:none}
   #shopify-section-{{ section.id }} .zpdp__buynow{display:flex;align-items:center;justify-content:center;flex:1 1 160px;height:var(--zf-h);
     background:transparent;color:#161616;border:1px solid #161616;font-size:12px;letter-spacing:.22em;text-transform:uppercase;text-decoration:none}
   #shopify-section-{{ section.id }} .zpdp__buynow:hover{background:#161616;color:#fff}
@@ -812,9 +815,30 @@
             <button type="button" class="zpdp__qbtn" data-qstep="1" aria-label="Increase {% if is_fabric %}length{% else %}quantity{% endif %}">+</button>
             {%- if is_fabric -%}<span class="zpdp__quom">m</span>{%- endif -%}
           </div>
-          <button type="submit" name="add" class="zpdp__atc" {% if is_restock %}disabled{% endif %}>
-            {%- if is_restock -%}Available Soon{%- else -%}Add to Cart{%- endif -%}
-          </button>
+          {%- comment -%}
+            A piece that cannot be bought yet is not a dead button. The Secret Garden designs
+            open for made-to-order a few at a time, and the rest are to be enquired about
+            (client, 2026-12-15: "the remaining Secret Garden designs will be available for
+            made-to-order soon. Give an 'enquire' option for these in website, and redirect it
+            to whatsapp"). The message names the piece and carries its link, so whoever answers
+            knows which one without asking.
+
+            The number is the section's own setting, falling back to the theme's social one, so
+            it is set in the editor rather than written into the markup. With neither, the old
+            disabled button stands rather than a link to nowhere.
+          {%- endcomment -%}
+          {%- assign zpdp_wa = section.settings.whatsapp_number | default: settings.social_whatsapp | remove: ' ' | remove: '+' | remove: '-' | remove: '(' | remove: ')' -%}
+          {%- if is_restock and zpdp_wa != blank -%}
+            {%- capture zpdp_wamsg -%}Hello Zaria, I would like to enquire about the {{ product.title }}. {{ shop.url }}{{ product.url }}{%- endcapture -%}
+            <a class="zpdp__atc zpdp__enquire" href="https://wa.me/{{ zpdp_wa }}?text={{ zpdp_wamsg | url_encode }}" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.87 9.87 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.15h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.11.82.83-3.04-.2-.31a8.21 8.21 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24a8.18 8.18 0 0 1 5.82 2.42 8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.69 8.23-8.24 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.8-.78.97-.15.16-.29.18-.54.06-.25-.13-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.44.13-.14.17-.25.25-.41.09-.17.04-.31-.02-.44-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.87.86-.87 2.09 0 1.23.9 2.43 1.02 2.59.13.17 1.76 2.68 4.26 3.76.6.26 1.06.41 1.42.52.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.14-1.18-.06-.11-.22-.17-.47-.29Z"/></svg>
+              Enquire on WhatsApp
+            </a>
+          {%- else -%}
+            <button type="submit" name="add" class="zpdp__atc" {% if is_restock %}disabled{% endif %}>
+              {%- if is_restock -%}Available Soon{%- else -%}Add to Cart{%- endif -%}
+            </button>
+          {%- endif -%}
           {%- if is_restock == false and is_garment == false -%}
             <a class="zpdp__buynow" data-zpdp-buynow data-variant="{{ fv.id }}" href="/checkout?variant={{ fv.id }}&quantity={% if is_fabric %}2{% else %}{{ qty_min }}{% endif %}">Buy it Now</a>
           {%- endif -%}
@@ -1025,5 +1049,9 @@
 </script>
 
 {% schema %}
-{ "name": "Couture Fabric PDP", "settings": [], "presets": [ { "name": "Couture Fabric PDP" } ] }
+{ "name": "Couture Fabric PDP", "settings": [
+  { "type": "text", "id": "whatsapp_number", "label": "WhatsApp number for enquiries",
+    "info": "Used by the Enquire button on a piece that cannot be bought yet. Leave empty to show a disabled Available Soon button instead.",
+    "default": "+971 52 725 6423" }
+], "presets": [ { "name": "Couture Fabric PDP" } ] }
 {% endschema %}
