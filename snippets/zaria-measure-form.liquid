@@ -201,18 +201,22 @@
   {%- endcomment -%}
   {%- assign zmm_ready_ok = false -%}
   {%- assign zmm_cust_ok = false -%}
+  {%- assign zmm_split = false -%}
   {%- for zmm_v in product.variants -%}
+    {%- if zmm_v.title contains 'Ready to Wear' or zmm_v.title contains 'Made to Order' -%}{%- assign zmm_split = true -%}{%- endif -%}
     {%- if zmm_v.title contains 'Ready to Wear' and zmm_v.available -%}{%- assign zmm_ready_ok = true -%}{%- endif -%}
     {%- if zmm_v.title contains 'Made to Order' and zmm_v.available -%}{%- assign zmm_cust_ok = true -%}{%- endif -%}
   {%- endfor -%}
   {%- comment -%}
     A piece with no Size Type option has one variant and neither name, so nothing would read as
-    open and both radios would be shut. Where neither name is found, both stand as they were.
+    open and both radios would be shut. Where neither name is FOUND, both stand as they were -
+    which is not the same as both being found and shut. Testing the two together let a piece
+    with both sides closed fall through and draw two radios that looked perfectly pickable.
   {%- endcomment -%}
-  {%- if zmm_ready_ok == false and zmm_cust_ok == false -%}
+  {%- unless zmm_split -%}
     {%- assign zmm_ready_ok = true -%}
     {%- assign zmm_cust_ok = true -%}
-  {%- endif -%}
+  {%- endunless -%}
   {%- comment -%}One side shut picks the other, so the page opens on the one that can be bought.{%- endcomment -%}
   {%- assign zmm_ready_on = false -%}
   {%- assign zmm_cust_on = false -%}

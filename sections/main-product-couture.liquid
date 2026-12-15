@@ -401,7 +401,12 @@
   #shopify-section-{{ section.id }} .zpdp__atc:hover{background:#2e2e2e}
   #shopify-section-{{ section.id }} .zpdp__atc[disabled]{background:#c9c9c9;border-color:#c9c9c9;cursor:not-allowed}
   {%- comment -%}The enquire button wears the Add to Cart shape, with the WhatsApp mark beside the words.{%- endcomment -%}
-  #shopify-section-{{ section.id }} .zpdp__enquire{gap:11px;text-decoration:none}
+  {%- comment -%}
+    .zpdp__atc is a button, which centres its own text; an anchor does not, so the mark sat on
+    a line above the words, hard against the left edge. Said outright here.
+  {%- endcomment -%}
+  #shopify-section-{{ section.id }} .zpdp__enquire{display:flex;align-items:center;justify-content:center;
+    gap:11px;text-decoration:none;line-height:1;text-align:center}
   #shopify-section-{{ section.id }} .zpdp__enquire svg{width:18px;height:18px;flex:none}
   #shopify-section-{{ section.id }} .zpdp__buynow{display:flex;align-items:center;justify-content:center;flex:1 1 160px;height:var(--zf-h);
     background:transparent;color:#161616;border:1px solid #161616;font-size:12px;letter-spacing:.22em;text-transform:uppercase;text-decoration:none}
@@ -774,7 +779,12 @@
           two buttons still stand on the piece's own page, where nothing has been decided yet.
         {%- endcomment -%}
         {%- comment -%}zpdp_mto_only is worked out further up, before the price box needs it.{%- endcomment -%}
-        {%- if is_garment -%}{% render 'zaria-measure-form', product: product, custom_only: zpdp_mto_only %}{%- endif -%}
+        {%- comment -%}
+          No size form on a piece that cannot be bought. There is nothing to choose and nothing
+          to submit: the page offers Enquire instead, and a row of dead radios above it only
+          invited a choice that leads nowhere (client, 2026-12-15: "align it well").
+        {%- endcomment -%}
+        {%- if is_garment and is_restock == false -%}{% render 'zaria-measure-form', product: product, custom_only: zpdp_mto_only %}{%- endif -%}
         {%- if is_madetoorder and is_restock == false -%}{% render 'zaria-fabric-choice', product: product %}{%- endif -%}
         {%- comment -%}
           The matching sheila. It renders itself only where the client's pairing exists, which
