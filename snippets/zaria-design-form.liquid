@@ -608,7 +608,19 @@
       if (e.target.closest('.zdf-zoom')) return;   /* the lightbox handles that one */
       var b = e.target.closest('.zdf-pick');
       if (!b) return;
+      /* A second click on the design already chosen takes it back off, the way the fabric and
+         the sheila do (client, 2026-12-15). Without it a customer who changed their mind had
+         no way back to none: every tile selected, none unselected. */
+      var zdfOff = b.classList.contains('is-on');
       picks.querySelectorAll('.zdf-pick').forEach(function (x) { x.classList.remove('is-on'); });
+      if (zdfOff) {
+        designTitle = ''; designVariant = ''; designPrice = 0;
+        if (pickVal) pickVal.value = '';
+        if (pickHandle) pickHandle.value = '';
+        applyLength();
+        retotal();
+        return;
+      }
       b.classList.add('is-on');
       if (b.disabled) return;
       designTitle = b.getAttribute('data-zdf-pick') || '';

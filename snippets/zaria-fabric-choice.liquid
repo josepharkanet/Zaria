@@ -770,9 +770,13 @@
     var b = e.target.closest('.zfc__tile');
     if (!b) return;
     var v = Number(b.getAttribute('data-v'));
-    chosen = ALL.filter(function (f) { return f.v === v; })[0] || null;
+    /* A second click on the fabric already chosen takes it back off, the way the sheila tiles
+       do (client, 2026-12-15). Without it there was no way back to no fabric once one had been
+       picked, short of reloading the page. */
+    var zfcOff = !!chosen && chosen.v === v;
+    chosen = zfcOff ? null : (ALL.filter(function (f) { return f.v === v; })[0] || null);
     grid.querySelectorAll('.zfc__tile').forEach(function (x) { x.classList.remove('is-on'); });
-    b.classList.add('is-on');
+    if (!zfcOff) b.classList.add('is-on');
     if (nameF) nameF.value = chosen ? chosen.t : '';
     if (handleF) handleF.value = chosen ? chosen.h : '';
     warnClear();
