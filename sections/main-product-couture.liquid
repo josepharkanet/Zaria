@@ -88,11 +88,13 @@
   endif
 
   comment
-    How long this piece takes, from custom.delivery_time. Read once here because two places
-    want it: the strip under the description, where a customer is still deciding, and the
-    Delivery panel at the foot, where they go looking for it.
+    How long this piece takes. 7-8 working days is the house standard (client, 2026-12-15),
+    and custom.delivery_time overrides it on a piece that takes longer - the seven Secret
+    Garden designs still being cut say 10-15 days. Read once here because two places want it:
+    the strip under the description, where a customer is still deciding, and the Delivery
+    panel at the foot, where they go looking for it.
   endcomment
-  assign zpdp_eta = product.metafields.custom.delivery_time.value
+  assign zpdp_eta = product.metafields.custom.delivery_time.value | default: '7-8 working days'
 
   comment
     Zaria: the Ramadan 2027 pieces are cut to order from cloth the customer picks on this
