@@ -638,7 +638,17 @@
         <div class="zpdp__desc">{{ product.description }}</div>
       {%- endif -%}
 
-      {%- if has_attrs -%}
+      {%- comment -%}
+        has_attrs says the piece HAS facts; it does not say any will be drawn. On the made-to-
+        order route every one of them is suppressed - they describe the photographed cloth,
+        which is not what is being sold - and the strip was left as an empty box still drawing
+        its top and bottom rule: two lines across the page with nothing between them (client,
+        2026-12-15: "remove two lines"). The container now asks whether anything will go in it.
+      {%- endcomment -%}
+      {%- assign zpdp_show_attrs = false -%}
+      {%- if has_attrs and is_fragrance -%}{%- assign zpdp_show_attrs = true -%}{%- endif -%}
+      {%- if has_attrs and zpdp_mto_only == false -%}{%- assign zpdp_show_attrs = true -%}{%- endif -%}
+      {%- if zpdp_show_attrs -%}
       {%- comment -%}One run of facts, laid side by side and wrapping only when they will not
          fit. They used to be split into two rows by intent, cloth and origin above, what it
          is below, which left a garment with one fact stacked over another and the strip
