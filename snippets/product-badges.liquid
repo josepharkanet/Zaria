@@ -36,9 +36,19 @@
         {%- if variant.inventory_management != blank and variant.inventory_quantity <= 0 -%}
           {%- assign zb_restock = true -%}
         {%- endif -%}
+        {%- comment -%}
+          Except a made-to-order design, which is cut when it is ordered: a count says nothing
+          about it, and the ones not open yet carry an Enquire button rather than a date
+          (client, 2026-12-15).
+        {%- endcomment -%}
+        {%- assign zb_mto = false -%}
+        {%- if product.tags contains 'Ramadan 2027' -%}
+          {%- assign zb_mto = true -%}
+          {%- assign zb_restock = false -%}
+        {%- endif -%}
         {%- if zb_restock -%}
           <sold-out-badge class="badge badge--sold-out badge--coming-soon">Available soon</sold-out-badge>
-        {%- elsif settings.show_sold_out_badge and variant.available == false -%}
+        {%- elsif settings.show_sold_out_badge and variant.available == false and zb_mto == false -%}
           <sold-out-badge class="badge badge--sold-out">
             {{- 'product.general.sold_out_badge' | t -}}
           </sold-out-badge>

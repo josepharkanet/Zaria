@@ -64,12 +64,13 @@
 {%- if pc_variant.inventory_management != blank and pc_variant.inventory_quantity <= 0 -%}
   {%- assign pc_restock = true -%}
 {%- endif -%}
-{%- if pc_madetoorder -%}{%- assign pc_restock = false -%}{%- endif -%}
 {%- comment -%}
-  Last word: a piece with every variant closed cannot be bought by any route, made to order
-  included, so it says "Available soon" whatever its tags claim. See main-product-couture.
+  A made-to-order design is never "available soon" (client, 2026-12-15: "as made to order works
+  for all, showing no need available soon badge"). It is cut when it is ordered, and the ones
+  not open yet are enquired about on their own page, so a count running out says nothing about
+  it. The exemption is the last word here - a closed one is simply shown plain.
 {%- endcomment -%}
-{%- if product.available == false -%}{%- assign pc_restock = true -%}{%- endif -%}
+{%- if pc_madetoorder -%}{%- assign pc_restock = false -%}{%- endif -%}
 <product-card
   class="product-card{% if pc_restock %} product-card--restock{% endif %}"
   {% if reveal %}

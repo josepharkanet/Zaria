@@ -596,7 +596,13 @@
           New tag is what the Coming Soon collection itself matches on, so the page and the
           collection can never disagree about which sentence is true.
         {%- endcomment -%}
-        {%- if is_restock -%}
+        {%- comment -%}
+          Not on a made-to-order design: it is not waiting on a roll, it is waiting on the
+          atelier opening it, and the Enquire button below says so better than a date would
+          (client, 2026-12-15). is_restock itself stands, because it is what puts that button
+          there and keeps Add to Cart off.
+        {%- endcomment -%}
+        {%- if is_restock and is_madetoorder == false -%}
           {%- if product.tags contains 'New' -%}
             <p class="zpdp__soon">Available soon. This piece is part of a collection we have not opened yet, so it cannot be ordered today. Ask us and we will tell you the moment it lands.</p>
           {%- else -%}
