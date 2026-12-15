@@ -616,7 +616,14 @@
         {%- endif -%}
         {%- comment -%}Zaria is not VAT registered, so this line names the unit and makes no tax claim.{%- endcomment -%}
         {%- unless is_fragrance -%}
+          {%- comment -%}
+            Nothing here on a piece that cannot be bought. The made-to-order line points at a
+            fabric chooser "below", and there is none on those pages: the room is not drawn,
+            because there is nothing to order. The Enquire button says all there is to say.
+          {%- endcomment -%}
+          {%- unless is_restock -%}
           <p class="zpdp__tax" data-zpdp-tax>{% if product.tags contains 'Fabric' %}Price per metre, cut in half metres{% elsif is_madetoorder and zpdp_mto_only %}The fabric you choose is added to this{% elsif is_madetoorder %}The fabric it is made in and the making, together &middot; change the fabric below and the price follows{% else %}Price per unit{% endif %}</p>
+          {%- endunless -%}
         {%- endunless -%}
       {%- endif -%}
 
@@ -820,7 +827,12 @@
             the form posts, and the summary's stepper writes into it. A fabric page keeps its
             box, where it is the length in metres and not a count of pieces.
           {%- endcomment -%}
-          <div class="zpdp__qty-wrap"{% if is_madetoorder and is_restock == false %} hidden{% endif %}>
+          {%- comment -%}
+            No quantity beside a button that adds nothing. It was already hidden on a made-to-
+            order piece, where the fabric room counts the pieces instead; it is hidden on
+            anything that cannot be bought too.
+          {%- endcomment -%}
+          <div class="zpdp__qty-wrap"{% if is_restock or is_madetoorder %} hidden{% endif %}>
             <button type="button" class="zpdp__qbtn" data-qstep="-1" aria-label="Decrease {% if is_fabric %}length{% else %}quantity{% endif %}">&minus;</button>
             {%- if is_fabric -%}
               <input type="number" class="zpdp__qty" value="1" min="0.5" step="0.5" data-qmin="0.5" data-qstep-by="0.5" data-qunits inputmode="decimal" aria-label="Length in metres">
