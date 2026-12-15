@@ -951,7 +951,14 @@
         </details>
         <details>
           <summary>Delivery</summary>
-          <div class="zpdp__acc-body">Complimentary UAE delivery on every order. Worldwide shipping calculated at checkout.</div>
+          {%- comment -%}
+            How long the piece takes, when the shop knows. Held on the product as
+            custom.delivery_time so it is set per piece in the admin rather than written into
+            the theme: the three Secret Garden pieces on the rail say 10-15 days (client,
+            2026-12-15) and a piece with nothing set simply keeps the standing sentence.
+          {%- endcomment -%}
+          {%- assign zpdp_eta = product.metafields.custom.delivery_time.value -%}
+          <div class="zpdp__acc-body">{% if zpdp_eta != blank %}Ready in {{ zpdp_eta }}. {% endif %}Complimentary UAE delivery on every order. Worldwide shipping calculated at checkout.</div>
         </details>
       </div>
     </div>
