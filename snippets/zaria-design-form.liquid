@@ -303,8 +303,14 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg>
           </button>
           <div class="zdf-picks" data-zdf-picks>
+            {%- comment -%}
+              Only the designs the atelier can actually make today. Secret Garden opens a few
+              at a time and the rest are enquired about on their own pages (client, 2026-12-15),
+              so offering a closed one here would take a brief the cart then refuses. A design
+              that opens later appears here on its own, with nothing to edit.
+            {%- endcomment -%}
             {%- for zp in zdf_designs -%}
-              {%- if zp.featured_image != blank -%}
+              {%- if zp.featured_image != blank and zp.available -%}
                 {%- capture zp_gallery -%}{%- for zpi in zp.images limit: 6 -%}{{ zpi | image_url: width: 1400 }}{%- unless forloop.last -%}|{%- endunless -%}{%- endfor -%}{%- endcapture -%}
                 {%- capture zp_thumbs -%}{%- for zpi in zp.images limit: 6 -%}{{ zpi | image_url: width: 240 }}{%- unless forloop.last -%}|{%- endunless -%}{%- endfor -%}{%- endcapture -%}
                 {%- assign zp_need = zp.metafields.custom.fabric_required.value | default: 3 -%}
