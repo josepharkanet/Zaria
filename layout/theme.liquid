@@ -113,6 +113,21 @@
     <script src="{{ 'zar-wishlist.js' | asset_url }}" defer></script>
     <script src="{{ 'zaria-pdp-lens.js' | asset_url }}" defer></script>
     {%- comment -%}
+      The terms have to be accepted before an order can be placed. The checkbox itself is
+      rendered on the cart page and in the drawer; this gates the checkout button that shares
+      its form. Styled here because both surfaces wear it and neither owns it.
+    {%- endcomment -%}
+    <script src="{{ 'zaria-terms.js' | asset_url }}" defer></script>
+    <style>
+      .zterms{display:flex;align-items:flex-start;gap:10px;margin:0 0 14px;cursor:pointer;
+        font-size:13px;line-height:1.6;color:#4a4a4a}
+      .zterms input{width:16px;height:16px;margin:2px 0 0;flex:none;accent-color:var(--wine,#7a1f34);cursor:pointer}
+      .zterms a{color:#161616;text-underline-offset:3px}
+      .zterms.is-missing{color:var(--wine,#7a1f34)}
+      .zterms.is-missing input{outline:2px solid var(--wine,#7a1f34);outline-offset:2px}
+      [name="checkout"][disabled]{opacity:.45;cursor:not-allowed}
+    </style>
+    {%- comment -%}
       Live translate mode: loads when the URL carries ?elxt=<edit key>, and then
       keeps following the visitor from page to page (sessionStorage) until they
       press Exit or close the tab. Click any text, type the Arabic, save. The key

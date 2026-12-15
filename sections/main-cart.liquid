@@ -181,6 +181,20 @@
                 {%- assign checkout_button = 'cart.general.checkout' | t -%}
                 {%- comment -%} Checkout + Continue shopping — side by side on desktop
                   (continue on the left), stacked on mobile (continue below). {%- endcomment -%}
+{%- comment -%}
+                  Accepted before the order is placed, not after (client, 2026-12-15). The
+                  checkout button is disabled until this is ticked and the form refuses to
+                  submit without it; see assets/zaria-terms.js.
+                {%- endcomment -%}
+                <label class="zterms" data-zterms>
+                  <input type="checkbox" data-zterms-box>
+                  <span>I have read and accept the
+                    {%- if shop.terms_of_service != blank %} <a href="{{ routes.root_url }}policies/terms-of-service" target="_blank" rel="noopener">Terms and Conditions</a>
+                    {%- else %} Terms and Conditions{% endif -%}
+                    {%- if shop.refund_policy != blank %}, the <a href="{{ routes.root_url }}policies/refund-policy" target="_blank" rel="noopener">Refund Policy</a>{% endif -%}
+                    {%- if shop.privacy_policy != blank %} and the <a href="{{ routes.root_url }}policies/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>{% endif -%}.
+                  </span>
+                </label>
                 <div class="cart-actions">
                   {%- render 'button', type: 'submit', content: checkout_button, name: 'checkout' -%}
                   <a href="{{ settings.cart_empty_cart_link | default: routes.all_products_collection_url }}" class="cart-continue-shopping">

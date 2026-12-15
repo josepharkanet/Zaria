@@ -157,6 +157,16 @@
               {%- endif -%}
             {%- endcapture -%}
 
+            {%- comment -%}Same gate as the cart page: see assets/zaria-terms.js.{%- endcomment -%}
+            <label class="zterms" data-zterms>
+              <input type="checkbox" data-zterms-box>
+              <span>I have read and accept the
+                {%- if shop.terms_of_service != blank %} <a href="{{ routes.root_url }}policies/terms-of-service" target="_blank" rel="noopener">Terms and Conditions</a>
+                {%- else %} Terms and Conditions{% endif -%}
+                {%- if shop.refund_policy != blank %}, the <a href="{{ routes.root_url }}policies/refund-policy" target="_blank" rel="noopener">Refund Policy</a>{% endif -%}
+                {%- if shop.privacy_policy != blank %} and the <a href="{{ routes.root_url }}policies/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>{% endif -%}.
+              </span>
+            </label>
             {%- render 'button', type: 'submit', content: checkout_button, name: 'checkout', stretch: true -%}
           {%- endif -%}
         </div>
