@@ -34,15 +34,20 @@
   width. Rows are "Label:min:max:what to measure", separated by | rather than , because the
   guide's wording has commas in it.
 
-  min and max are HALF inches, since the dropdown steps in halves: 32 to 64 is 16 to 32 in.
+  min and max are HALF inches, since the dropdown steps in halves: 32 to 88 is 16 to 44 in.
   **Chest, waist and hips are flat widths**, measured across the garment lying down, not
   around the body, which is why they read about half of a body measurement. The note under
   the drawing says so, and doubling is left to the atelier rather than to the customer.
 
+  Chest, waist and hips stopped at 32 in and the hips at 36 in - 64 and 72 around the body -
+  and the client asked for bigger sizes (2026-12-15). Chest and waist now reach 44 in flat and
+  the hips 48 in, which is 88 and 96 around. The other six are unchanged: the armhole, the
+  shoulder and the sleeve are not what a larger piece runs out of first.
+
   The numbered points on the drawing are matched to these by forloop.index, so the circles
   have to move with any change to this line.
 {%- endcomment -%}
-{%- assign zmm_fields = "Neck depth:6:24:Neckline shoulder level to the lowest point of the V|Neck width:8:22:Straight across the neck opening, from one side to the other|Sleeve length:30:56:Shoulder seam to the cuff, along the outer sleeve|Armhole:26:52:Around the complete armhole seam, where the sleeve joins the body|Chest:32:64:Across the garment, just below the armholes|Waist:30:64:Across the garment, at the natural waist level|Hips:34:72:Across the garment, at the fullest hip level|Full length:96:132:Highest shoulder point beside the neck, straight down to the hem|Shoulder width:26:40:Across the upper back, from one shoulder seam to the other" | split: '|' -%}
+{%- assign zmm_fields = "Neck depth:6:24:Neckline shoulder level to the lowest point of the V|Neck width:8:22:Straight across the neck opening, from one side to the other|Sleeve length:30:56:Shoulder seam to the cuff, along the outer sleeve|Armhole:26:52:Around the complete armhole seam, where the sleeve joins the body|Chest:32:88:Across the garment, just below the armholes|Waist:30:88:Across the garment, at the natural waist level|Hips:34:96:Across the garment, at the fullest hip level|Full length:96:132:Highest shoulder point beside the neck, straight down to the hem|Shoulder width:26:40:Across the upper back, from one shoulder seam to the other" | split: '|' -%}
 {%- assign zmm_nocust = false -%}
 {%- if product.tags contains 'No Customisation' -%}{%- assign zmm_nocust = true -%}{%- endif -%}
 {%- comment -%}
