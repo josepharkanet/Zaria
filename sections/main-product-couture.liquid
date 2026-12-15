@@ -56,6 +56,23 @@
   endif
 
   comment
+    Which of the two ways of buying this piece is actually open. They are two real variants
+    under the option "Size Type" and either can be closed on its own: the Coming Soon pieces
+    are closed ready-to-wear and open made to order. Worked out here, high up, because the
+    price box and the size form both need it and the price box comes first.
+  endcomment
+  assign zpdp_has_rtw = false
+  assign zpdp_has_mto = false
+  for zpdp_v in product.variants
+    if zpdp_v.title contains 'Ready to Wear' and zpdp_v.available
+      assign zpdp_has_rtw = true
+    endif
+    if zpdp_v.title contains 'Made to Order' and zpdp_v.available
+      assign zpdp_has_mto = true
+    endif
+  endfor
+
+  comment
     A product of type "Test" is the one the shop keeps unlisted for running an order through
     end to end - payment, shipping, the courier, the emails. Everything on this page assumes a
     piece of clothing or a bolt of fabric, so without this it fell to the fabric branch and
@@ -550,6 +567,15 @@
           # so the headline opens on the making instead (client, 2026-11-20).
           assign zpdp_mto_only = false
           if collection != blank and collection.handle contains 'made-to-order'
+            assign zpdp_mto_only = true
+          endif
+          # A piece whose ready-to-wear side is closed IS made to order only, by whatever route
+          # the customer arrived (client, 2026-12-15: "on coming soon don't show that, available
+          # under made to measure only"). Showing a greyed "Ready to Wear - available soon"
+          # beside it only names something they cannot have; the page simply offers the one way
+          # it can be made. Read off the variants, so it rights itself the day the rail is
+          # stocked, with nothing to remember to undo.
+          if zpdp_has_mto and zpdp_has_rtw == false
             assign zpdp_mto_only = true
           endif
         -%}
