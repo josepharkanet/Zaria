@@ -233,7 +233,7 @@
     <label class="zmm__mode{% unless zmm_ready_ok %} is-shut{% endunless %}" data-zmm-modelabel>
       <input type="radio" name="properties[Size Type]" value="Ready to Wear" data-zmm-mode="ready" required{% if zmm_ready_on %} checked{% endif %}{% unless zmm_ready_ok %} disabled{% endunless %}>
       Ready to Wear
-      {%- unless zmm_ready_ok -%}<span class="zmm__shut">Available soon</span>{%- endunless -%}
+      {%- unless zmm_ready_ok -%}<span class="zmm__shut">Out of stock</span>{%- endunless -%}
     </label>
     {%- endunless -%}
     {%- unless zmm_nocust -%}

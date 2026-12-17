@@ -48,7 +48,7 @@
 {%- endcomment -%}
 {%- comment -%}
   A product the shop has run out of is not taken off the grid: it falls to the end of it and
-  says "Available soon" down the side of its picture, and nothing on it can be bought
+  says "Out of stock" down the side of its picture, and nothing on it can be bought
   (client, 2026-11-13). Counted stock is what decides, so a piece the shop has never counted
   is not called empty. The order is set in CSS rather than in the loop so it survives the
   load-more, which appends the next page into the same grid.
@@ -115,7 +115,7 @@
 
   {%- if product.media.size > 0 -%}
     <div class="product-card__figure">
-      {%- if pc_restock -%}<span class="zar-soon" aria-hidden="true">Available soon</span>{%- endif -%}
+      {%- if pc_restock -%}<span class="zar-soon" aria-hidden="true">{% if product.tags contains 'New' %}Available soon{% else %}Out of stock{% endif %}</span>{%- endif -%}
      {%- if show_badges -%}
   {%- render 'product-badges', product: product, vertical: true, context: 'card' -%}
 {%- elsif settings.show_discount and product.compare_at_price > product.price -%}

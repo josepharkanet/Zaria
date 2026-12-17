@@ -114,7 +114,9 @@
   endcomment
   comment
     Zaria: a counted piece at or below zero is between rolls. It keeps its page and says
-    "Available soon", but nothing on it can be bought until it lands (client, 2026-11-13).
+    "Out of stock", but nothing on it can be bought until it lands (client, 2026-11-13,
+    wording 2026-12-17). A piece in Coming Soon is the exception: it never was on the rail,
+    so it still reads "Available soon".
     A piece the shop has never counted is not called empty.
   endcomment
   assign is_restock = false
@@ -620,7 +622,7 @@
           {%- if product.tags contains 'New' -%}
             <p class="zpdp__soon">Available soon. This piece is part of a collection we have not opened yet, so it cannot be ordered today. Ask us and we will tell you the moment it lands.</p>
           {%- else -%}
-            <p class="zpdp__soon">Available soon. This one is between rolls, so it cannot be ordered yet. Ask us and we will tell you when it lands.</p>
+            <p class="zpdp__soon">Out of stock. This one is between rolls, so it cannot be ordered yet. Ask us and we will tell you when it lands.</p>
           {%- endif -%}
         {%- endif -%}
         {%- comment -%}Zaria is not VAT registered, so this line names the unit and makes no tax claim.{%- endcomment -%}
@@ -903,7 +905,7 @@
             </a>
           {%- else -%}
             <button type="submit" name="add" class="zpdp__atc" {% if is_restock %}disabled{% endif %}>
-              {%- if is_restock -%}Available Soon{%- else -%}Add to Cart{%- endif -%}
+              {%- if is_restock -%}Out of Stock{%- else -%}Add to Cart{%- endif -%}
             </button>
           {%- endif -%}
           {%- if is_restock == false and is_garment == false -%}
@@ -1130,7 +1132,7 @@
 {% schema %}
 { "name": "Couture Fabric PDP", "settings": [
   { "type": "text", "id": "whatsapp_number", "label": "WhatsApp number for enquiries",
-    "info": "Used by the Enquire button on a piece that cannot be bought yet. Leave empty to show a disabled Available Soon button instead.",
+    "info": "Used by the Enquire button on a piece that cannot be bought yet. Leave empty to show a disabled Out of Stock button instead.",
     "default": "+971 52 725 6423" }
 ], "presets": [ { "name": "Couture Fabric PDP" } ] }
 {% endschema %}

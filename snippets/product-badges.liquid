@@ -28,7 +28,7 @@
       {%- when 'sold_out' -%}
         {%- comment -%}
           Zaria: nothing is sold out, it is between rolls. Cloth is reordered rather than
-          discontinued, so a counted item at or below zero reads "Available soon" and cannot
+          discontinued, so a counted item at or below zero reads "Out of stock" and cannot
           be bought until it lands (client, 2026-11-13). On a card the words run down the side
           of the picture instead; this badge is the product page's.
         {%- endcomment -%}
@@ -47,7 +47,7 @@
           {%- assign zb_restock = false -%}
         {%- endif -%}
         {%- if zb_restock -%}
-          <sold-out-badge class="badge badge--sold-out badge--coming-soon">Available soon</sold-out-badge>
+          <sold-out-badge class="badge badge--sold-out badge--coming-soon">{% if product.tags contains 'New' %}Available soon{% else %}Out of stock{% endif %}</sold-out-badge>
         {%- elsif settings.show_sold_out_badge and variant.available == false and zb_mto == false -%}
           <sold-out-badge class="badge badge--sold-out">
             {{- 'product.general.sold_out_badge' | t -}}
