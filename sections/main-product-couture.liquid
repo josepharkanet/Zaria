@@ -137,13 +137,22 @@
   endunless
 
   comment
-    How long this takes (client, 2026-12-23): 7-8 working days for everything, in stock or made
-    to order, and 10-15 working days for the seven Secret Garden designs that carry their own
-    custom.delivery_time. Read once here because two places print it: the strip under the
-    description, where a customer is still deciding, and the Delivery panel at the foot. The
-    FAQ, the shipping policy and the checkout rate say the same and must change with it.
+    How long this takes, by what it is (client, 2026-12-23):
+      Secret Garden (tag Ramadan 2027), the only made-to-order pieces   10-15 working days
+      fabrics                                                           24-48 hours, working days
+      ready-to-wear, and anything else                                  5-7 working days
+    custom.delivery_time on a product overrides its group. Read once here because two places
+    print it: the strip under the description, where a customer is still deciding, and the
+    Delivery panel at the foot. The FAQ, the shipping policy, the terms and the checkout rate
+    say the same and must change with it.
   endcomment
-  assign zpdp_eta = product.metafields.custom.delivery_time.value | default: '7-8 working days'
+  assign zpdp_eta = '5-7 working days'
+  if product.tags contains 'Ramadan 2027'
+    assign zpdp_eta = '10-15 working days'
+  elsif product.tags contains 'Fabric'
+    assign zpdp_eta = '24-48 hours on working days'
+  endif
+  assign zpdp_eta = product.metafields.custom.delivery_time.value | default: zpdp_eta
 
   assign is_fabric = false
   assign qty_min = 1
