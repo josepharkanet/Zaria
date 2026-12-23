@@ -88,15 +88,6 @@
   endif
 
   comment
-    How long this piece takes. 7-8 working days is the house standard (client, 2026-12-15),
-    and custom.delivery_time overrides it on a piece that takes longer - the seven Secret
-    Garden designs still being cut say 10-15 days. Read once here because two places want it:
-    the strip under the description, where a customer is still deciding, and the Delivery
-    panel at the foot, where they go looking for it.
-  endcomment
-  assign zpdp_eta = product.metafields.custom.delivery_time.value | default: '7-8 working days'
-
-  comment
     Zaria: the Ramadan 2027 pieces are cut to order from cloth the customer picks on this
     page, so the price here is the making of the piece and the fabric is charged beside it
     by the metre. Both reach the cart as their own line.
@@ -144,6 +135,29 @@
   unless product.available
     assign is_restock = true
   endunless
+
+  comment
+    How long this takes (client, 2026-12-23). What is on the shelf - fabric, sheilas, ready to
+    wear - is delivered in the UAE within 2 business days, the same as the shipping policy says.
+    A piece cut to order is ready in 7-8 working days. custom.delivery_time overrides either on
+    a piece that is slower: seven Secret Garden designs say 10-15 working days. Something out
+    of stock cannot be ordered, so it promises nothing.
+    Worked out here, after the stock question is settled, because two places print it: the
+    strip under the description, where a customer is still deciding, and the Delivery panel
+    at the foot, where they go looking for it.
+  endcomment
+  assign zpdp_eta = product.metafields.custom.delivery_time.value
+  assign zpdp_eta_shelf = false
+  if is_restock
+    assign zpdp_eta = ''
+  elsif zpdp_eta == blank
+    if is_madetoorder
+      assign zpdp_eta = '7-8 working days'
+    else
+      assign zpdp_eta = '2 business days'
+      assign zpdp_eta_shelf = true
+    endif
+  endif
 
   assign is_fabric = false
   assign qty_min = 1
@@ -751,7 +765,7 @@
         <div class="zpdp__attrrow">
           <div class="zpdp__attr">
             <span class="zpdp__attr-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
-            <span><span class="zpdp__attr-l">Ready in</span><span class="zpdp__attr-v">{{ zpdp_eta }}</span></span>
+            <span><span class="zpdp__attr-l">{% if zpdp_eta_shelf %}UAE delivery{% else %}Ready in{% endif %}</span><span class="zpdp__attr-v">{% if zpdp_eta_shelf %}Within {% endif %}{{ zpdp_eta }}</span></span>
           </div>
         </div>
       </div>
@@ -969,12 +983,10 @@
         <details>
           <summary>Delivery</summary>
           {%- comment -%}
-            How long the piece takes, when the shop knows. Held on the product as
-            custom.delivery_time so it is set per piece in the admin rather than written into
-            the theme: the three Secret Garden pieces on the rail say 10-15 days (client,
-            2026-12-15) and a piece with nothing set simply keeps the standing sentence.
+            The time is worked out once at the top as zpdp_eta. Fabric says both: the length on
+            its own leaves the shelf at once, a piece designed from it has to be cut first.
           {%- endcomment -%}
-          <div class="zpdp__acc-body">{% if zpdp_eta != blank %}Ready in {{ zpdp_eta }}. {% endif %}Complimentary UAE delivery on every order. Worldwide shipping calculated at checkout.</div>
+          <div class="zpdp__acc-body">{% if zpdp_eta_shelf %}Delivered within {{ zpdp_eta }} in the UAE. {% if is_fabric %}A piece made to measure from this fabric is ready in 7-8 working days. {% endif %}{% elsif zpdp_eta != blank %}Ready in {{ zpdp_eta }}. {% endif %}Complimentary UAE delivery on every order. Worldwide shipping calculated at checkout.</div>
         </details>
       </div>
     </div>
