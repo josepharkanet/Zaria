@@ -308,7 +308,7 @@
   function warnSay(text) { if (!warn) return; warn.textContent = text || WARN_ASK; warn.hidden = false; }
   function warnClear() { if (!warn) return; warn.hidden = true; warn.textContent = WARN_ASK; shortAt = null; shortName = ''; }
   function warnShort() {
-    warnSay('Out of stock for this order. ' + shortName + ' has ' + tidy(shortAt) + ' m and ' +
+    warnSay('Out of stock for this order. ' + shortName.replace(/[\s,]+$/, '') + ' has ' + tidy(shortAt) + ' m and ' +
       (pieces() > 1 ? 'these pieces need ' : 'this piece needs ') + tidy(needed()) + ' m. Please choose another fabric.');
   }
   /* How much the cloth we had to let go could have supplied. While the order still asks for
