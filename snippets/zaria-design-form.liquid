@@ -849,12 +849,24 @@
         items.push({ id: sid, quantity: PIECES, properties: { 'For': zsaFor } });
       });
 
-      fetch('{{ routes.cart_add_url }}.js', {
-        method:'POST',
-        headers:{'Content-Type':'application/json','Accept':'application/json'},
-        body: JSON.stringify({ items: items })
-      })
-        .then(function(r){ if(r.status===422) throw new Error('sold'); if(!r.ok) throw new Error('add failed'); return r.json(); })
+      // What was in the cart before, so a refused order can be taken back out: Shopify answers
+      // 422 when stock is short and still adds the part it could.
+      var held = {};
+      function cartNow(){ return fetch('{{ routes.cart_url }}.js', {headers:{'Accept':'application/json'}}).then(function(r){ return r.json(); }); }
+      function takeBack(){
+        return cartNow().then(function(c){
+          var updates = {}, any = false;
+          c.items.forEach(function(it){ var was = held[it.key] || 0; if (it.quantity !== was) { updates[it.key] = was; any = true; } });
+          return any ? fetch('{{ routes.cart_update_url }}.js', {method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({updates:updates})}) : null;
+        }).then(function(){ throw new Error('sold'); }, function(){ throw new Error('sold'); });
+      }
+      cartNow().then(function(c){ c.items.forEach(function(it){ held[it.key] = it.quantity; }); })
+        .then(function(){ return fetch('{{ routes.cart_add_url }}.js', {
+          method:'POST',
+          headers:{'Content-Type':'application/json','Accept':'application/json'},
+          body: JSON.stringify({ items: items })
+        }); })
+        .then(function(r){ if(r.status===422) return takeBack(); if(!r.ok) throw new Error('add failed'); return r.json(); })
         .then(function(){ return toStudio(form, props); })
         .then(function(){ window.location.href = '/checkout'; })
         .catch(function(err){

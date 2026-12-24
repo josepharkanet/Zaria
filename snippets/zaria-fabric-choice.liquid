@@ -612,6 +612,33 @@
     }, 0);
   }
 
+  // An order the shop refuses for stock is not simply refused: Shopify answers 422 and still
+  // puts what it can in the cart, so a piece was left there beside too little fabric to make
+  // it (found 2026-12-24). Every line of this order carries the same Ref, so those lines come
+  // back out, and what the fabric line held is the true count. `left` stays null when it was
+  // not the fabric that fell short.
+  function takeBack(ref, said, wantUnits) {
+    var e = new Error('sold');
+    e.left = chosen && (said.indexOf(chosen.t) > -1 || (chosen.s && said.indexOf(chosen.s) > -1)) ? 0 : null;
+    return fetch('/cart.js', { headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (cart) {
+        var updates = {}, any = false;
+        cart.items.forEach(function (it) {
+          if (!it.properties || it.properties.Ref !== ref) return;
+          updates[it.key] = 0; any = true;
+          if (chosen && Number(it.variant_id) === Number(chosen.v) && it.quantity < wantUnits) e.left = it.quantity * STEP;
+        });
+        if (!any) return null;
+        return fetch('/cart/update.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ updates: updates })
+        });
+      })
+      .then(function () { throw e; }, function () { throw e; });
+  }
+
   function restock() {
     ALL = inStock();
     if (chosen && chosen.q !== null && chosen.q < needed()) {
@@ -895,7 +922,7 @@
         body: JSON.stringify({ items: items })
       })
         .then(function (r) {
-          if (r.status === 422) return r.json().then(function (j) { var e = new Error('sold'); e.said = String((j && j.description) || ''); throw e; });
+          if (r.status === 422) return r.json().then(function (j) { return takeBack(ref, String((j && j.description) || ''), units(metres)); });
           if (!r.ok) throw new Error('add failed');
           return r.json();
         })
@@ -904,15 +931,13 @@
           if (btn) { btn.disabled = false; btn.textContent = label; }
           if (!err || err.message !== 'sold') return;
           // The list of fabrics is a file, so it can be behind the last sale. The shop itself
-          // refuses the order; say so, and take the fabric off the wall if that is what ran out.
-          var was = chosen;
-          if (was && (!err.said || err.said.indexOf(was.s) > -1 || err.said.indexOf(was.t) > -1)) {
-            was.q = 0;
+          // refuses the order; correct the count here, which takes the fabric off the wall and
+          // says how much of it there is.
+          if (chosen && err.left !== null) {
+            chosen.q = err.left;
             restock();
-            shortAt = null; shortName = '';
-            warnSay('We no longer have ' + tidy(metres) + ' m of ' + was.t + '. Please choose another fabric.');
           } else {
-            warnSay('Part of this order has just sold out. Please check your choices and try again.');
+            warnSay('We do not have enough stock for all of this order. Please check the number of pieces and the sheila, and try again.');
           }
           root.scrollIntoView({ block: 'center', behavior: 'smooth' });
         });
