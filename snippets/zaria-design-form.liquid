@@ -50,13 +50,17 @@
 {%- assign zdf_band_first = zdf_bands | first | split: ':' -%}
 {%- assign zdf_need_min = zdf_band_first[1] | plus: 0 | ceil -%}
 {%- comment -%}
-  The brief is offered on every bolt. Fabric is set to keep selling when the count runs out,
-  because cloth is reordered rather than discontinued, so a short bolt is something to tell
-  the customer about and not a reason to take the brief away (client, 2026-11-13). The count
-  travels into the form and the summary says what is on the shelf.
+  A piece can only be cut from fabric that is here (client, 2026-12-24, in place of the
+  2026-11-13 rule that let an order run past the stock). The count, less what this customer
+  already has in the cart, travels into the form; an order that needs more is told so in the
+  summary and cannot be sent. The product page leaves the brief out where even the shortest
+  piece would not fit.
 {%- endcomment -%}
 {%- assign zdf_stock = -1 -%}
-{%- if zdf_variant.inventory_management != blank -%}{%- assign zdf_stock = zdf_variant.inventory_quantity -%}{%- endif -%}
+{%- if zdf_variant.inventory_management != blank and zdf_variant.inventory_policy == 'deny' -%}
+  {%- assign zdf_cart = cart | item_count_for_variant: zdf_variant.id -%}
+  {%- assign zdf_stock = zdf_variant.inventory_quantity | minus: zdf_cart | at_least: 0 -%}
+{%- endif -%}
 <style>
   /* Filled in the house wine, which is the colour this button only showed on hover before:
      the same weight as Add to Cart beside it, in the brand's own colour rather than black. */
@@ -447,6 +451,7 @@
   function wanted() { return PER ? PER * PIECES : 0; }       // the metres the pieces take
   function cut() { return wanted() ? Math.ceil(wanted() / STEP) * STEP : 0; }
   function units(m) { return Math.round(m / STEP); }         // what the cart counts
+  function tooLong() { return !!PER && STOCK >= 0 && cut() > STOCK; }   // more than there is
   // The length is asked under two names: 'Length' where it is picked from a list, and
   // 'Full length' among the custom measurements. Either one moves the cloth.
   var LENGTH_FIELDS = ['properties[Length]', 'properties[Full length]'];
@@ -512,6 +517,8 @@
     if (pcN && pcN.value !== String(PIECES)) pcN.value = PIECES;
     if (pcDown) pcDown.disabled = PIECES <= 1;
     if (pcUp) pcUp.disabled = PIECES >= PC_MAX;
+    var send = form.querySelector('[data-zdf-submit]');
+    if (send) send.disabled = tooLong();
 
     // The length and what it is cut from, on one line with the rest.
     if (sumLN) sumLN.textContent = PER
@@ -531,8 +538,8 @@
       if (PIECES >= PC_MAX) {
         says.push('Ten pieces is as many as the brief takes. For a larger order, ask for the atelier and they will quote it with you.');
       }
-      if (PER && STOCK >= 0 && m > STOCK) {
-        says.push('We hold <b>' + STOCK + ' m</b> of this fabric on the shelf. The rest is cut from the next roll, and your designer confirms the timing when they call.');
+      if (tooLong()) {
+        says.push('This needs ' + tidy(m) + ' m and we have <b>' + tidy(STOCK) + ' m</b> of this fabric. Please choose ' + (PIECES > 1 ? 'fewer pieces, ' : '') + 'a shorter length or another fabric.');
       }
       lift.hidden = says.length === 0;
       if (!says.length) liftT.innerHTML = '';
@@ -674,9 +681,8 @@
       moreBox.hidden = false;
     }
 
-    // Nothing here is closed off by what is on the shelf: every fabric is set to keep selling
-    // when the bolt runs out, because the cloth is reordered rather than discontinued. What
-    // the count does is tell the customer, in the note under the summary, how much is here now.
+    // The designs are never closed off by the stock: which length a piece takes is only known
+    // once it is chosen. retotal() is what holds the order back when the fabric will not reach.
 
     var navPrev = overlay.querySelector('[data-zdf-prev]');
     var navNext = overlay.querySelector('[data-zdf-next]');
@@ -810,6 +816,7 @@
         if (warn) { warn.hidden = false; warn.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
         return;
       }
+      if (tooLong()) { retotal(); return; }
       if (!form.reportValidity()) return;
       var btn = form.querySelector('[data-zdf-submit]');
       if(btn){ btn.disabled=true; btn.textContent='Adding…'; }
@@ -847,10 +854,19 @@
         headers:{'Content-Type':'application/json','Accept':'application/json'},
         body: JSON.stringify({ items: items })
       })
-        .then(function(r){ if(!r.ok) throw new Error('add failed'); return r.json(); })
+        .then(function(r){ if(r.status===422) throw new Error('sold'); if(!r.ok) throw new Error('add failed'); return r.json(); })
         .then(function(){ return toStudio(form, props); })
         .then(function(){ window.location.href = '/checkout'; })
-        .catch(function(){ if(btn){ btn.disabled=false; btn.textContent='Add to order & continue'; } form.submit(); });
+        .catch(function(err){
+          if(btn){ btn.disabled=false; btn.textContent='Add to order & continue'; }
+          // Refused for stock: something sold while the brief was being filled in. Sending the
+          // form the plain way would only be refused again, on a page with no way back.
+          if(err && err.message==='sold'){
+            if(lift && liftT){ liftT.textContent='Part of this order has just sold, so there is no longer enough stock for it. Please refresh the page to see what is left.'; lift.hidden=false; lift.scrollIntoView({block:'center',behavior:'smooth'}); }
+            return;
+          }
+          form.submit();
+        });
     });
   }
 })();

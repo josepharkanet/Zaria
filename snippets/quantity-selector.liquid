@@ -24,6 +24,15 @@
     endif
 
     comment
+      Zaria: a cart line stops where the stock does (client, 2026-12-24), so the plus goes
+      quiet rather than sending the customer into a refusal. Pieces cut to order are not
+      counted and carry no limit.
+    endcomment
+    if line_item != blank and variant.inventory_management != blank and variant.inventory_policy == 'deny'
+      assign max_quantity = max_quantity | default: 999999 | at_most: variant.inventory_quantity
+    endif
+
+    comment
       Zaria: cloth is cut in half metres and any length can be bought (client, 2026-11-12),
       so the sold unit for a fabric is half a metre and the cart quantity counts those units:
       a quantity of 3 is a metre and a half. Shopify quantities cannot be fractions and its

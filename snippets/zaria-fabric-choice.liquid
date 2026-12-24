@@ -894,9 +894,28 @@
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ items: items })
       })
-        .then(function (r) { if (!r.ok) throw new Error('add failed'); return r.json(); })
+        .then(function (r) {
+          if (r.status === 422) return r.json().then(function (j) { var e = new Error('sold'); e.said = String((j && j.description) || ''); throw e; });
+          if (!r.ok) throw new Error('add failed');
+          return r.json();
+        })
         .then(function () { window.location.href = '/cart'; })
-        .catch(function () { if (btn) { btn.disabled = false; btn.textContent = label; } });
+        .catch(function (err) {
+          if (btn) { btn.disabled = false; btn.textContent = label; }
+          if (!err || err.message !== 'sold') return;
+          // The list of fabrics is a file, so it can be behind the last sale. The shop itself
+          // refuses the order; say so, and take the fabric off the wall if that is what ran out.
+          var was = chosen;
+          if (was && (!err.said || err.said.indexOf(was.s) > -1 || err.said.indexOf(was.t) > -1)) {
+            was.q = 0;
+            restock();
+            shortAt = null; shortName = '';
+            warnSay('We no longer have ' + tidy(metres) + ' m of ' + was.t + '. Please choose another fabric.');
+          } else {
+            warnSay('Part of this order has just sold out. Please check your choices and try again.');
+          }
+          root.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        });
     }, true);
   }
 })();

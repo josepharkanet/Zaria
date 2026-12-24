@@ -98,7 +98,7 @@
   endif
 
   comment
-    Zaria: fabric is cut by the metre and any length can be bought (client, 2026-11-12), so
+    Zaria: fabric is cut by the metre and any length in stock can be bought (2026-12-24), so
     the box opens at one metre and steps a metre at a time. The three-metre floor belongs to
     Design your look alone: a piece cut from this cloth needs at least that, and the brief
     raises a shorter length itself. Everything else keeps the ordinary single-unit box.
@@ -414,6 +414,8 @@
   #shopify-section-{{ section.id }} .zpdp__qty{border:0;background:none;width:38px;height:100%;text-align:center;font-family:inherit;font-size:var(--zf-size);color:var(--zf-ink);padding:0;-moz-appearance:textfield}
   #shopify-section-{{ section.id }} .zpdp__quom{padding:0 12px 0 2px;font-size:12px;letter-spacing:.14em;text-transform:lowercase;color:#8a8a8a}
   #shopify-section-{{ section.id }} .zpdp__qhint{margin:10px 0 0;font-size:var(--zf-hint-size);line-height:1.65;color:var(--zf-hint)}
+  #shopify-section-{{ section.id }} .zpdp__qleft{color:var(--zf-ink)}
+  #shopify-section-{{ section.id }} .zpdp__qleft[hidden]{display:none}
   #shopify-section-{{ section.id }} .zpdp__qty::-webkit-outer-spin-button,
   #shopify-section-{{ section.id }} .zpdp__qty::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   #shopify-section-{{ section.id }} .zpdp__atc{flex:1 1 160px;height:var(--zf-h);background:#161616;color:#fff;border:1px solid #161616;font-family:inherit;
@@ -860,6 +862,18 @@
           line beneath it already say it (client, 2026-11-13). The running summary lives on
           the made-to-order page and in the design brief, where there are two things to add.
         {%- endcomment -%}
+        {%- comment -%}
+          A fabric stops where its stock does (client, 2026-12-24: "stop selling when stock
+          finish"). What can still be ordered is what is counted less what this customer
+          already has in the cart, in half metres. -1 means no limit applies.
+        {%- endcomment -%}
+        {%- assign zq_left = -1 -%}
+        {%- assign zq_open = 2 -%}
+        {%- if is_fabric and fv.inventory_management != blank and fv.inventory_policy == 'deny' -%}
+          {%- assign zq_cart = cart | item_count_for_variant: fv.id -%}
+          {%- assign zq_left = fv.inventory_quantity | minus: zq_cart | at_least: 0 -%}
+          {%- assign zq_open = zq_left | at_least: 1 | at_most: 2 -%}
+        {%- endif -%}
         <div class="zpdp__buy-row">
           {%- comment -%}
             Cloth is asked for in metres and half metres. The box is the length; the quantity
@@ -882,8 +896,8 @@
           <div class="zpdp__qty-wrap"{% if is_restock or is_madetoorder %} hidden{% endif %}>
             <button type="button" class="zpdp__qbtn" data-qstep="-1" aria-label="Decrease {% if is_fabric %}length{% else %}quantity{% endif %}">&minus;</button>
             {%- if is_fabric -%}
-              <input type="number" class="zpdp__qty" value="1" min="0.5" step="0.5" data-qmin="0.5" data-qstep-by="0.5" data-qunits inputmode="decimal" aria-label="Length in metres">
-              <input type="hidden" name="quantity" value="2" data-qposted>
+              <input type="number" class="zpdp__qty" value="{{ zq_open | divided_by: 2.0 }}" min="0.5" step="0.5" data-qmin="0.5" data-qstep-by="0.5"{% if zq_left > 0 %} max="{{ zq_left | divided_by: 2.0 }}" data-qmax="{{ zq_left | divided_by: 2.0 }}"{% endif %} data-qunits inputmode="decimal" aria-label="Length in metres">
+              <input type="hidden" name="quantity" value="{{ zq_open }}" data-qposted>
             {%- else -%}
               <input type="number" name="quantity" class="zpdp__qty" value="{{ qty_min }}" min="{{ qty_min }}" step="1" data-qmin="{{ qty_min }}" data-qstep-by="1" inputmode="numeric" aria-label="Quantity">
             {%- endif -%}
@@ -913,15 +927,24 @@
               Enquire Now
             </a>
           {%- else -%}
-            <button type="submit" name="add" class="zpdp__atc" {% if is_restock %}disabled{% endif %}>
+            <button type="submit" name="add" class="zpdp__atc" {% if is_restock or zq_left == 0 %}disabled{% endif %}>
               {%- if is_restock -%}Out of Stock{%- else -%}Add to Cart{%- endif -%}
             </button>
           {%- endif -%}
-          {%- if is_restock == false and is_garment == false -%}
-            <a class="zpdp__buynow" data-zpdp-buynow data-variant="{{ fv.id }}" href="/checkout?variant={{ fv.id }}&quantity={% if is_fabric %}2{% else %}{{ qty_min }}{% endif %}">Buy it Now</a>
+          {%- if is_restock == false and is_garment == false and zq_left != 0 -%}
+            <a class="zpdp__buynow" data-zpdp-buynow data-variant="{{ fv.id }}" href="/checkout?variant={{ fv.id }}&quantity={% if is_fabric %}{{ zq_open }}{% else %}{{ qty_min }}{% endif %}">Buy it Now</a>
           {%- endif -%}
         </div>
-        {%- if is_fabric -%}<p class="zpdp__qhint">Sold by the metre and cut in half metres, so 1.5 m or 2.5 m is no trouble. Design a piece from it and the length it needs is set for you.</p>{%- endif -%}
+        {%- if is_fabric and is_restock == false and zq_left >= 0 -%}
+          <p class="zpdp__qhint zpdp__qleft" data-qleft role="status"{% unless zq_left == 0 %} hidden{% endunless %}>
+            {%- if zq_left == 0 -%}
+              Everything we have of this fabric is already in your cart.
+            {%- else -%}
+              {% render 'zaria-metres', units: zq_left %} is all we have of this fabric{% if zq_cart > 0 %} beyond what is in your cart{% endif %}.
+            {%- endif -%}
+          </p>
+        {%- endif -%}
+        {%- if is_fabric -%}<p class="zpdp__qhint">Sold by the metre and cut in half metres, so 1.5 m or 2.5 m is no trouble.{% if zq_left < 0 or zq_left >= 6 %} Design a piece from it and the length it needs is set for you.{% endif %}</p>{%- endif -%}
       {%- endform -%}
 
       {%- comment -%}
@@ -931,7 +954,13 @@
       {%- endcomment -%}
       {%- endif -%}
 
-      {%- unless is_fragrance or is_garment or is_accessory or por or is_restock or is_test -%}{% render 'zaria-design-form', product: product, variant: fv, inline: true %}{%- endunless -%}
+      {%- comment -%}
+        No brief on a fabric shorter than the least any piece is cut from, 3 m or six half
+        metres (the first of zdf_bands in zaria-design-form): it could never be ordered.
+      {%- endcomment -%}
+      {%- assign zq_short = false -%}
+      {%- if zq_left >= 0 and zq_left < 6 -%}{%- assign zq_short = true -%}{%- endif -%}
+      {%- unless is_fragrance or is_garment or is_accessory or por or is_restock or is_test or zq_short -%}{% render 'zaria-design-form', product: product, variant: fv, inline: true %}{%- endunless -%}
       {%- unless is_fragrance or is_garment or is_accessory or is_test -%}<div class="zpdp__sizechart">{% render 'zaria-size-chart' %}</div>{%- endunless -%}
 
       <div class="zpdp__acc" style="margin-top:28px">
@@ -1062,12 +1091,18 @@
   var qhalf=qin?qin.hasAttribute('data-qunits'):false;
   var qstep=qin?(parseFloat(qin.getAttribute('data-qstep-by'))||1):1;
   var qlo=qin?(parseFloat(qin.getAttribute('data-qmin'))||qstep):1;
+  // As far as the stock goes and no further. The line under the box says so once it is reached.
+  var qhi=qin?(parseFloat(qin.getAttribute('data-qmax'))||Infinity):Infinity;
+  var qleft=f?f.querySelector('[data-qleft]'):null;
+  var qplus=f?f.querySelector('[data-qstep="1"]'):null;
   function qround(v){return Math.round(v/qstep)*qstep;}
   function qshow(v){return String(Math.round(v*100)/100);}
   function qsync(){
     if(!qin)return qlo;
     var v=qround(parseFloat(qin.value));
     if(isNaN(v)||v<qlo)v=qlo;
+    if(v>qhi)v=qhi;
+    if(qhi!==Infinity){if(qleft)qleft.hidden=v<qhi;if(qplus)qplus.disabled=v>=qhi;}
     qin.value=qshow(v);
     if(qposted)qposted.value=qhalf?Math.round(v*2):Math.round(v);
     return v;

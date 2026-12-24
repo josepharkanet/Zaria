@@ -578,7 +578,7 @@
         fetch((cfg.cartRoot || '/') + 'cart/add.js', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ items: [{ id: a.variantId, quantity: a.quantity || 1 }] })
-        }).then(function (r) { return r.json(); }).then(function () {
+        }).then(function (r) { if (!r.ok) throw new Error('refused'); return r.json(); }).then(function () {
           lastAdded = a.variantId;
           if (aiAdded.indexOf(a.variantId) === -1) aiAdded.push(a.variantId);
           if (btn) btn.textContent = T.added;
