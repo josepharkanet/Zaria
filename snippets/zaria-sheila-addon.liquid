@@ -73,6 +73,14 @@
     text-underline-offset:3px}
   .zsa__clear:hover{color:#161616}
   .zsa__clear[hidden]{display:none}
+  {%- comment -%}A sheila with none left stays in view, says so, and cannot be chosen.{%- endcomment -%}
+  .zsa__tile[disabled]{cursor:not-allowed}
+  .zsa__tile[disabled]:hover{border-color:#e6e2db}
+  .zsa__tile[disabled] img{opacity:.45}
+  .zsa__tile[disabled] .zsa__name,.zsa__tile[disabled] .zsa__price{color:#8b8279}
+  .zsa__none{font-size:12px;color:var(--wine,#7a1f34)}
+  .zsa__out{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--wine,#7a1f34)}
+  .zsa__out[hidden]{display:none}
 </style>
 
 <div class="zsa" data-zsa{% if passive %} data-zsa-passive{% endif %}{% if zsa_dyn %} data-zsa-dynamic{% endif %}{% if zsa_empty %} hidden{% endif %}
@@ -84,6 +92,16 @@
       {%- assign zsa_v = zsa_s.selected_or_first_available_variant -%}
       {%- if zsa_v == blank -%}{%- continue -%}{%- endif -%}
       {%- comment -%}
+        None left, or the last one is already in this cart. It used to be offered all the same,
+        and an order with it in was refused without a word (found 2026-12-24).
+      {%- endcomment -%}
+      {%- assign zsa_gone = false -%}
+      {%- if zsa_v.inventory_management != blank and zsa_v.inventory_policy == 'deny' -%}
+        {%- assign zsa_held = cart | item_count_for_variant: zsa_v.id -%}
+        {%- assign zsa_left = zsa_v.inventory_quantity | minus: zsa_held -%}
+        {%- if zsa_left <= 0 -%}{%- assign zsa_gone = true -%}{%- endif -%}
+      {%- endif -%}
+      {%- comment -%}
         The sheila's own first photograph, which since 2026-11-17 is the rolled-scarf mockup
         from the client's PDF: it was made the product image rather than a picture the theme
         keeps, so the bag, the checkout and the order email show the same thing this tile does.
@@ -92,7 +110,7 @@
       {%- assign zsa_src = '' -%}
       {%- if zsa_s.featured_image -%}{%- assign zsa_src = zsa_s.featured_image | image_url: width: 320 -%}{%- endif -%}
       <button type="button" class="zsa__tile" data-zsa-tile data-zsa-v="{{ zsa_v.id }}" data-zsa-title="{{ zsa_s.title | escape }}"
-        data-zsa-price="{{ zsa_v.price }}" aria-pressed="false">
+        data-zsa-price="{{ zsa_v.price }}" aria-pressed="false"{% if zsa_gone %} disabled{% endif %}>
         {%- if zsa_src != blank -%}
           <img src="{{ zsa_src }}" alt="{{ zsa_s.title | escape }}" loading="lazy" width="132" height="132">
         {%- else -%}
@@ -102,12 +120,14 @@
           <span class="zsa__opt">Option {{ forloop.index }}</span>
           <span class="zsa__name">{{ zsa_s.title | remove: 'Elegant ' | remove: ' Sheila' }}</span>
           <span class="zsa__price">{{ zsa_v.price | money }}</span>
+          {%- if zsa_gone -%}<span class="zsa__none">Out of stock</span>{%- endif -%}
         </span>
       </button>
     {%- endfor -%}
   </div>
 
   <button type="button" class="zsa__clear" data-zsa-clear hidden>No sheila, thank you</button>
+  <p class="zsa__out" data-zsa-out role="alert" hidden>Out of stock for this order. Please choose another sheila, or order the piece without one.</p>
   {%- comment -%}
     What the cart is told. The fabric room reads this input when it posts its own two lines,
     and the script below posts it when the fabric room is not involved.
@@ -125,6 +145,9 @@
     var field = root.querySelector('[data-zsa-variant]');
     var clear = root.querySelector('[data-zsa-clear]');
     var OWN = grid ? grid.innerHTML : '';    // the piece's own pairing, to come back to
+    var out = root.querySelector('[data-zsa-out]');
+    function sayOut() { if (out) { out.hidden = false; out.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
+    root.addEventListener('zsa:out', sayOut);
 
     function tiles() { return root.querySelectorAll('[data-zsa-tile]'); }
 
@@ -137,13 +160,14 @@
         t.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
       if (clear) clear.hidden = list.length === 0;
+      if (out) out.hidden = true;
     }
 
     // Clicks are taken on the grid rather than on each tile, because the tiles are replaced
     // whenever the cloth changes and a listener bound to the old ones would go with them.
     if (grid) grid.addEventListener('click', function (e) {
       var t = e.target.closest('[data-zsa-tile]');
-      if (!t || !grid.contains(t)) return;
+      if (!t || !grid.contains(t) || t.disabled) return;
       var v = t.getAttribute('data-zsa-v');
       var list = chosen();
       var at = list.indexOf(v);
@@ -213,12 +237,36 @@
           txt.appendChild(el('span', 'zsa__opt', 'Option ' + (i + 1)));
           txt.appendChild(el('span', 'zsa__name', sh.t));
           txt.appendChild(el('span', 'zsa__price', money(sh.p)));
+          if (sh.q !== undefined && sh.q !== null && sh.q <= 0) {
+            b.disabled = true;
+            txt.appendChild(el('span', 'zsa__none', 'Out of stock'));
+          }
           b.appendChild(txt);
           grid.appendChild(b);
         });
       }
       root.hidden = list.length === 0;
     });
+
+    // A refusal for stock still leaves in the cart whatever could be added, so the lines this
+    // order put there, all carrying its own Ref, come back out before anything is said.
+    function takeBack(ref) {
+      var sold = new Error('sold');
+      return fetch('/cart.js', { headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .then(function (cart) {
+          var updates = {}, any = false;
+          cart.items.forEach(function (it) {
+            if (it.properties && it.properties.Ref === ref) { updates[it.key] = 0; any = true; }
+          });
+          return any ? fetch('/cart/update.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ updates: updates })
+          }) : null;
+        })
+        .then(function () { throw sold; }, function () { throw sold; });
+    }
 
     // Two lines on the order: the piece, and the sheila beside it. The fabric room has its own
     // handler on this form and runs first; when it has taken the submit over it adds the sheila
@@ -258,9 +306,16 @@
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ items: items })
       })
-        .then(function (r) { if (!r.ok) throw new Error('add failed'); return r.json(); })
+        .then(function (r) {
+          if (r.status === 422) return takeBack(ref);
+          if (!r.ok) throw new Error('add failed');
+          return r.json();
+        })
         .then(function () { window.location.href = '/cart'; })
-        .catch(function () { if (btn) { btn.disabled = false; btn.textContent = label; } });
+        .catch(function (err) {
+          if (btn) { btn.disabled = false; btn.textContent = label; }
+          if (err && err.message === 'sold') sayOut();
+        });
     }, true);
   })();
 </script>

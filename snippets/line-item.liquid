@@ -92,6 +92,24 @@
       {%- endif -%}
 
       {%- comment -%}
+        What is in the cart can sell to somebody else before it is paid for. The line says so,
+        with the true balance and never a figure below zero (client, 2026-12-24).
+      {%- endcomment -%}
+      {%- assign li_v = line_item.variant -%}
+      {%- if li_v != blank and li_v.inventory_management != blank and li_v.inventory_policy == 'deny' -%}
+        {%- assign li_all = cart | item_count_for_variant: li_v.id -%}
+        {%- assign li_has = li_v.inventory_quantity | at_least: 0 -%}
+        {%- if li_all > li_has -%}
+          <p class="text-sm" role="alert" style="color:var(--wine,#7a1f34)">
+            {%- if li_has == 0 -%}Out of stock. Please remove it to continue.
+            {%- elsif line_item.product.tags contains 'Fabric' -%}Out of stock for this order. We have {% render 'zaria-metres', units: li_has %} of this fabric.
+            {%- else -%}Out of stock for this order. We have {{ li_has }} of this piece.
+            {%- endif -%}
+          </p>
+        {%- endif -%}
+      {%- endif -%}
+
+      {%- comment -%}
         Gift line shows a simple "Free gift" tag. The "Buy & Get a Gift (-…)" discount pills
         are intentionally hidden for a clean cart (the struck-through 0.00 price stays).
       {%- endcomment -%}

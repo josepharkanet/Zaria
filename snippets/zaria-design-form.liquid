@@ -518,7 +518,7 @@
     if (pcDown) pcDown.disabled = PIECES <= 1;
     if (pcUp) pcUp.disabled = PIECES >= PC_MAX;
     var send = form.querySelector('[data-zdf-submit]');
-    if (send) send.disabled = tooLong();
+    if (send) { send.disabled = tooLong(); send.textContent = tooLong() ? 'Out of Stock' : 'Add to order & continue'; }
 
     // The length and what it is cut from, on one line with the rest.
     if (sumLN) sumLN.textContent = PER
@@ -539,7 +539,7 @@
         says.push('Ten pieces is as many as the brief takes. For a larger order, ask for the atelier and they will quote it with you.');
       }
       if (tooLong()) {
-        says.push('This needs ' + tidy(m) + ' m and we have <b>' + tidy(STOCK) + ' m</b> of this fabric. Please choose ' + (PIECES > 1 ? 'fewer pieces, ' : '') + 'a shorter length or another fabric.');
+        says.push('Out of stock for this order. It needs ' + tidy(m) + ' m and we have <b>' + tidy(STOCK) + ' m</b> of this fabric. Please choose ' + (PIECES > 1 ? 'fewer pieces, ' : '') + 'a shorter length or another fabric.');
       }
       lift.hidden = says.length === 0;
       if (!says.length) liftT.innerHTML = '';
@@ -874,7 +874,7 @@
           // Refused for stock: something sold while the brief was being filled in. Sending the
           // form the plain way would only be refused again, on a page with no way back.
           if(err && err.message==='sold'){
-            if(lift && liftT){ liftT.textContent='Part of this order has just sold, so there is no longer enough stock for it. Please refresh the page to see what is left.'; lift.hidden=false; lift.scrollIntoView({block:'center',behavior:'smooth'}); }
+            if(lift && liftT){ liftT.textContent='Out of stock for this order. Part of it has just sold. Please refresh the page to see what is left.'; lift.hidden=false; lift.scrollIntoView({block:'center',behavior:'smooth'}); }
             return;
           }
           form.submit();

@@ -869,7 +869,13 @@
         {%- endcomment -%}
         {%- assign zq_left = -1 -%}
         {%- assign zq_open = 2 -%}
-        {%- if is_fabric and fv.inventory_management != blank and fv.inventory_policy == 'deny' -%}
+        {%- comment -%}
+          The same rule for a finished piece and a sheila, which are counted one by one. A
+          made-to-order piece has two variants and its box is hidden, so it is left out.
+        {%- endcomment -%}
+        {%- assign zq_counted = false -%}
+        {%- if is_fabric or product.variants.size == 1 -%}{%- assign zq_counted = true -%}{%- endif -%}
+        {%- if zq_counted and fv.inventory_management != blank and fv.inventory_policy == 'deny' -%}
           {%- assign zq_cart = cart | item_count_for_variant: fv.id -%}
           {%- assign zq_left = fv.inventory_quantity | minus: zq_cart | at_least: 0 -%}
           {%- assign zq_open = zq_left | at_least: 1 | at_most: 2 -%}
@@ -899,7 +905,7 @@
               <input type="number" class="zpdp__qty" value="{{ zq_open | divided_by: 2.0 }}" min="0.5" step="0.5" data-qmin="0.5" data-qstep-by="0.5"{% if zq_left > 0 %} max="{{ zq_left | divided_by: 2.0 }}" data-qmax="{{ zq_left | divided_by: 2.0 }}"{% endif %} data-qunits inputmode="decimal" aria-label="Length in metres">
               <input type="hidden" name="quantity" value="{{ zq_open }}" data-qposted>
             {%- else -%}
-              <input type="number" name="quantity" class="zpdp__qty" value="{{ qty_min }}" min="{{ qty_min }}" step="1" data-qmin="{{ qty_min }}" data-qstep-by="1" inputmode="numeric" aria-label="Quantity">
+              <input type="number" name="quantity" class="zpdp__qty" value="{{ qty_min }}" min="{{ qty_min }}" step="1" data-qmin="{{ qty_min }}" data-qstep-by="1"{% if zq_left > 0 %} max="{{ zq_left }}" data-qmax="{{ zq_left }}"{% endif %} inputmode="numeric" aria-label="Quantity">
             {%- endif -%}
             <button type="button" class="zpdp__qbtn" data-qstep="1" aria-label="Increase {% if is_fabric %}length{% else %}quantity{% endif %}">+</button>
             {%- if is_fabric -%}<span class="zpdp__quom">m</span>{%- endif -%}
@@ -935,13 +941,15 @@
             <a class="zpdp__buynow" data-zpdp-buynow data-variant="{{ fv.id }}" href="/checkout?variant={{ fv.id }}&quantity={% if is_fabric %}{{ zq_open }}{% else %}{{ qty_min }}{% endif %}">Buy it Now</a>
           {%- endif -%}
         </div>
-        {%- if is_fabric and is_restock == false and zq_left >= 0 -%}
-          <p class="zpdp__qhint zpdp__qleft" data-qleft role="status"{% unless zq_left == 0 %} hidden{% endunless %}>
-            {%- if zq_left == 0 -%}
-              Everything we have of this fabric is already in your cart.
-            {%- else -%}
-              {% render 'zaria-metres', units: zq_left %} is all we have of this fabric{% if zq_cart > 0 %} beyond what is in your cart{% endif %}.
-            {%- endif -%}
+        {%- comment -%}
+          Asking for more than there is reads "Out of stock" with the true balance beside it, and
+          the button goes with it (client, 2026-12-24: "if the qty stock not enough for an order
+          show out of stock"). The script writes the line; what is here is what it needs to say.
+        {%- endcomment -%}
+        {%- if is_restock == false and zq_left >= 0 -%}
+          {%- capture zq_of -%}{%- if is_fabric -%}of this fabric{%- else -%}of this piece{%- endif -%}{%- endcapture -%}
+          <p class="zpdp__qhint zpdp__qleft" data-qleft data-of="{{ zq_of }}{% if zq_cart > 0 %} beyond what is in your cart{% endif %}" role="status"{% unless zq_left == 0 %} hidden{% endunless %}>
+            {%- if zq_left == 0 -%}Out of stock. Everything we have {{ zq_of }} is already in your cart.{%- endif -%}
           </p>
         {%- endif -%}
         {%- if is_fabric -%}<p class="zpdp__qhint">Sold by the metre and cut in half metres{% if zq_left < 0 or zq_left >= 5 %}, so 1.5 m or 2.5 m is no trouble{% endif %}.{% if zq_left < 0 or zq_left >= 6 %} Design a piece from it and the length it needs is set for you.{% endif %}</p>{%- endif -%}
@@ -959,7 +967,7 @@
         metres (the first of zdf_bands in zaria-design-form): it could never be ordered.
       {%- endcomment -%}
       {%- assign zq_short = false -%}
-      {%- if zq_left >= 0 and zq_left < 6 -%}{%- assign zq_short = true -%}{%- endif -%}
+      {%- if is_fabric and zq_left >= 0 and zq_left < 6 -%}{%- assign zq_short = true -%}{%- endif -%}
       {%- unless is_fragrance or is_garment or is_accessory or por or is_restock or is_test or zq_short -%}{% render 'zaria-design-form', product: product, variant: fv, inline: true %}{%- endunless -%}
       {%- unless is_fragrance or is_garment or is_accessory or is_test -%}<div class="zpdp__sizechart">{% render 'zaria-size-chart' %}</div>{%- endunless -%}
 
@@ -1091,29 +1099,50 @@
   var qhalf=qin?qin.hasAttribute('data-qunits'):false;
   var qstep=qin?(parseFloat(qin.getAttribute('data-qstep-by'))||1):1;
   var qlo=qin?(parseFloat(qin.getAttribute('data-qmin'))||qstep):1;
-  // As far as the stock goes and no further. The line under the box says so once it is reached.
+  // One step past the stock is allowed in the box and never in the cart: the button turns to
+  // Out of Stock and the line under the box says how much there is.
   var qhi=qin?(parseFloat(qin.getAttribute('data-qmax'))||Infinity):Infinity;
   var qleft=f?f.querySelector('[data-qleft]'):null;
   var qplus=f?f.querySelector('[data-qstep="1"]'):null;
   function qround(v){return Math.round(v/qstep)*qstep;}
   function qshow(v){return String(Math.round(v*100)/100);}
+  var qadd=f?f.querySelector('button[name="add"]'):null;
+  var qaddSays=qadd?qadd.textContent:'';
+  var bn=document.querySelector('[data-zpdp-buynow]');
+  function qsay(v){
+    if(qhi===Infinity)return;
+    var over=v>qhi,u=qhalf?' m':'';
+    if(qplus)qplus.disabled=over;
+    if(qadd){qadd.disabled=over;qadd.textContent=over?'Out of Stock':qaddSays;}
+    if(bn)bn.style.display=over?'none':'';
+    if(qleft){
+      var of=qleft.getAttribute('data-of')||'';
+      qleft.textContent=over?'Out of stock for '+qshow(v)+u+'. We have '+qshow(qhi)+u+' '+of+'.'
+        :(qhalf&&v===qhi?qshow(qhi)+u+' is all we have '+of+'.':'');
+      qleft.hidden=!qleft.textContent;
+    }
+  }
   function qsync(){
     if(!qin)return qlo;
     var v=qround(parseFloat(qin.value));
     if(isNaN(v)||v<qlo)v=qlo;
-    if(v>qhi)v=qhi;
-    if(qhi!==Infinity){if(qleft)qleft.hidden=v<qhi;if(qplus)qplus.disabled=v>=qhi;}
     qin.value=qshow(v);
+    qsay(v);
+    v=Math.min(v,qhi);
     if(qposted)qposted.value=qhalf?Math.round(v*2):Math.round(v);
     return v;
   }
   if(f){f.querySelectorAll('[data-qstep]').forEach(function(b){b.addEventListener('click',function(){
        if(!qin)return;
-       var v=(parseFloat(qin.value)||qlo)+qstep*parseFloat(b.getAttribute('data-qstep'));
-       qin.value=qshow(v); qsync();
+       var d=parseFloat(b.getAttribute('data-qstep')),was=parseFloat(qin.value)||qlo;
+       qin.value=qshow(d<0&&was>qhi?qhi:was+qstep*d); qsync();
      });});
-     if(qin){qin.addEventListener('change',function(){qsync();});qsync();}}
-  var bn=document.querySelector('[data-zpdp-buynow]');
+     if(qin){
+       qin.addEventListener('change',function(){qsync();});
+       // While it is being typed the figure is left alone and only the answer moves.
+       qin.addEventListener('input',function(){var v=qround(parseFloat(qin.value));if(!isNaN(v))qsay(Math.max(v,qlo));});
+       qsync();
+     }}
   if(bn){bn.addEventListener('click',function(){var q=1,vid=bn.getAttribute('data-variant');if(f){var v=qsync();q=qhalf?Math.round(v*2):Math.round(v);var vs=f.querySelector('[name="id"]');if(vs&&vs.value)vid=vs.value;}bn.setAttribute('href','/checkout?variant='+vid+'&quantity='+q);});}
 
   /* Ready to Wear and Made to Order are two variants of the same piece, so the size radios

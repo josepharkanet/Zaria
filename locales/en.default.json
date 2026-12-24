@@ -134,7 +134,7 @@
       "minimum_of": "Minimum of {{ min }}",
       "maximum_of": "Maximum of {{ max }}",
       "increment_of": "Increment of {{ step }}",
-      "cannot_add_more": "You cannot add more"
+      "cannot_add_more": "Out of stock. This is all we have"
     },
     "volume_pricing": {
       "title": "Volume pricing",

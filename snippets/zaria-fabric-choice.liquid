@@ -300,6 +300,7 @@
   var kind = root.querySelector('[data-zfc-kind]');
   var more = root.querySelector('[data-zfc-more]');
   var empty = root.querySelector('[data-zfc-empty]');
+  var EMPTY_ASK = empty ? empty.textContent : '';
   var warn = root.querySelector('[data-zfc-warn]');
   /* The one line of red serves two complaints: "choose a cloth" and "that cloth cannot supply
      this many". The second overwrites the text, so the first has to be able to put it back. */
@@ -307,8 +308,8 @@
   function warnSay(text) { if (!warn) return; warn.textContent = text || WARN_ASK; warn.hidden = false; }
   function warnClear() { if (!warn) return; warn.hidden = true; warn.textContent = WARN_ASK; shortAt = null; shortName = ''; }
   function warnShort() {
-    warnSay(shortName + ' holds ' + tidy(shortAt) + ' m, not the ' + tidy(needed()) +
-      ' m these pieces take. Please choose another fabric.');
+    warnSay('Out of stock for this order. ' + shortName + ' has ' + tidy(shortAt) + ' m and ' +
+      (pieces() > 1 ? 'these pieces need ' : 'this piece needs ') + tidy(needed()) + ' m. Please choose another fabric.');
   }
   /* How much the cloth we had to let go could have supplied. While the order still asks for
      more than that, the complaint is true and stands; the moment it asks for that much or
@@ -757,6 +758,9 @@
     more.hidden = shown >= view.length;
     more.textContent = 'Show more (' + (view.length - shown) + ' left)';
     empty.hidden = view.length > 0;
+    // Nothing on the wall because no fabric is long enough is not the same as no match.
+    if (ROWS.length) empty.textContent = ALL.length ? EMPTY_ASK
+      : 'Out of stock for this order. No fabric has the ' + tidy(needed()) + ' m it needs. Please choose fewer pieces.';
   }
 
   // Only cloth that can make what is being ordered (client, 2026-11-13). What is needed is
@@ -875,9 +879,16 @@
             return { id: sid, quantity: pieces(), properties: { Ref: rtwRef, 'For': rtwFor ? rtwFor.value : '' } };
           })) })
         })
-          .then(function (r) { if (!r.ok) throw new Error('add failed'); return r.json(); })
+          .then(function (r) {
+            if (r.status === 422) return takeBack(rtwRef, '', 0);
+            if (!r.ok) throw new Error('add failed');
+            return r.json();
+          })
           .then(function () { window.location.href = '/cart'; })
-          .catch(function () { if (rtwBtn) { rtwBtn.disabled = false; rtwBtn.textContent = rtwLabel; } });
+          .catch(function (err) {
+            if (rtwBtn) { rtwBtn.disabled = false; rtwBtn.textContent = rtwLabel; }
+            if (err && err.message === 'sold') zsaBox.dispatchEvent(new CustomEvent('zsa:out'));
+          });
         return;
       }
       if (!chosen) {
@@ -937,7 +948,7 @@
             chosen.q = err.left;
             restock();
           } else {
-            warnSay('We do not have enough stock for all of this order. Please check the number of pieces and the sheila, and try again.');
+            warnSay('Out of stock for this order. Please choose fewer pieces or another sheila, and try again.');
           }
           root.scrollIntoView({ block: 'center', behavior: 'smooth' });
         });
