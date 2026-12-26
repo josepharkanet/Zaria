@@ -6,6 +6,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, height=device-height, minimum-scale=1.0, maximum-scale=5.0">
 
     {%- comment -%}
+      Zaria: Google Tag Manager, container GTM-MZPSFHKB (client, 2026-12-26). The gtm.start line
+      is what page-view tags wait for, so it has to run before the container loads. Analytics and
+      ad tags are added inside Tag Manager, never here, or they are counted twice. The theme does
+      not reach Shopify's checkout, so purchases need a custom pixel in Settings > Customer events.
+    {%- endcomment -%}
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+    </script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MZPSFHKB"></script>
+
+    {%- comment -%}
       Zaria: the shop is open (2026-12-17), so nothing here refuses the crawlers. There is no
       noindex tag and no switch to tick: Shopify still marks its own uncrawlable pages (search
       results, cart, account) on its own, which is what we want. If the site ever has to be
@@ -167,6 +181,7 @@
   %}
 
   <body class="{{ features_class }} color-scheme color-scheme--{{ settings.default_color_scheme.id }}">
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MZPSFHKB" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     {%- render 'shadow-dom-templates' -%}
 
     <loading-bar class="loading-bar" aria-hidden="true"></loading-bar>
