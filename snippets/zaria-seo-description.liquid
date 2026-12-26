@@ -1,0 +1,33 @@
+{%- doc -%}
+  Zaria: the meta description for a product, from the client's SEO template (2026-12-26).
+  zaria-ops/seo-products.mjs writes the sentence into custom.seo_description with {price} where the
+  price belongs, and today's price goes in here, so Google is never given an old one. Anything typed
+  by hand in Shopify's own "Search engine listing" box wins. Prints nothing when there is no sentence.
+  @param {product} product - the product on the page
+{%- enddoc -%}
+{%- liquid
+  assign zsd = product.metafields.custom.seo_description.value
+  if product.metafields.global.description_tag != blank
+    assign zsd = product.metafields.global.description_tag
+  endif
+  if zsd contains '{price}'
+    assign zsd_cents = product.variants.first.price
+    assign zsd_unit = '{price}'
+    if product.tags contains 'Fabric'
+      comment
+        Fabric is stored by the half metre, and the shelf price is for the whole one.
+      endcomment
+      assign zsd_cents = zsd_cents | times: 2
+      assign zsd_unit = '{price}/m'
+    endif
+    if zsd_cents > 0
+      unless product.tags contains 'Price on Request'
+        assign zsd_price = zsd_cents | money_without_currency | strip_html | remove: '.00' | prepend: 'AED '
+        assign zsd = zsd | replace: '{price}', zsd_price
+      endunless
+    endif
+    assign zsd_cut = zsd_unit | append: ', '
+    assign zsd = zsd | remove: zsd_cut
+  endif
+  echo zsd | strip
+-%}

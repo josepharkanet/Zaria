@@ -148,6 +148,17 @@
           </div>
         </div>
       {%- else -%}
+        {%- comment -%}
+          Zaria: every collection has a heading for search engines and screen readers, and none on
+          the page: the client had the visible one taken off (2026-10-29). The words come from the
+          collection's own "Page heading" field, and fall back to its name.
+        {%- endcomment -%}
+        <h1 class="sr-only">{{ collection.metafields.custom.heading.value | default: collection.title | escape }}{% if current_tags.size > 0 %}: {{ current_tags | join: ', ' | capitalize | escape }}{% endif %}</h1>
+
+        {%- if collection.handle == 'all-fabrics' -%}
+          {%- render 'zaria-fabric-links' -%}
+        {%- endif -%}
+
         {%- if show_filters or section.settings.show_sort_by or section.settings.show_grid_mode_selector or section.settings.show_results_count -%}
           <height-observer variable="collection-toolbar" class="collection-toolbar full-bleed">
             <div class="collection-toolbar__button-list">

@@ -65,7 +65,7 @@
             {%- if section.settings.show_blog_title -%}
               <div class="section-header justify-self-center text-center">
                 <div class="h-stack justify-center gap-4">
-                  <h1 class="h2">{{ blog.title }}</h1>
+                  <h1 class="h2">{% if blog.handle == 'journal' %}The Zaria Journal{% else %}{{ blog.title }}{% endif %}</h1>
 
                   {%- if section.settings.show_rss_feed -%}
                     <a href="{{ blog.url }}.atom" class="link-faded">

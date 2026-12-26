@@ -62,7 +62,7 @@
     and look it. It now takes the newest piece from each named category, so the row shows a
     silk, a cotton, a sheer and a pile. Leave the list empty to go back to one collection.{%- endcomment -%}
   {%- assign zpr_list = '' -%}
-  {%- assign zpr_mix = sc.mix_handles | default: 'luxe-silks,fine-cottons,chiffons-organza,velvets' -%}
+  {%- assign zpr_mix = sc.mix_handles | default: 'silk,cotton,chiffons-organza,velvet' -%}
   {%- if zpr_mix != blank -%}
     {%- comment -%}One loop, and .first instead of a nested loop with a break. The break was
        ending the outer loop as well, so the strip gathered a single handle.{%- endcomment -%}
@@ -159,7 +159,7 @@
     { "type": "text", "id": "eyebrow", "label": "Overline", "default": "New In" },
     { "type": "text", "id": "title_text", "label": "Heading", "default": "Explore Unique Fabrics" },
     { "type": "collection", "id": "source_collection", "label": "Collection", "info": "Used only when the category list below is empty." },
-    { "type": "textarea", "id": "mix_handles", "label": "One from each of these categories", "default": "luxe-silks,fine-cottons,chiffons-organza,velvets", "info": "Comma separated collection handles. Clear this to show the newest from a single collection instead." },
+    { "type": "textarea", "id": "mix_handles", "label": "One from each of these categories", "default": "silk,cotton,chiffons-organza,velvet", "info": "Comma separated collection handles. Clear this to show the newest from a single collection instead." },
     { "type": "range", "id": "limit", "label": "Products to show", "min": 2, "max": 12, "step": 1, "default": 5 },
     {
       "type": "select", "id": "columns", "label": "Columns (desktop)",

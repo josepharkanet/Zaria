@@ -130,8 +130,9 @@
             <ul>
               <li><a href="{{ routes.all_products_collection_url }}">Shop All</a></li>
               <li><a href="/collections/all-fabrics">Fabrics</a></li>
-              <li><a href="/collections/fragrance">Fragrance</a></li>
-              <li><a href="/collections/gift-sets">Gifts</a></li>
+              {%- comment -%}Fragrance and Gifts stood here and led to empty pages (SEO plan, 2026-12-26). Put them back the day they hold stock, and take seo.hidden off those collections.{%- endcomment -%}
+              <li><a href="/collections/jalabiya">Jalabiya</a></li>
+              <li><a href="/collections/abayas">Abaya</a></li>
             </ul>
           </div>
 

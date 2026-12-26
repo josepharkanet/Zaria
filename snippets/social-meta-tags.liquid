@@ -4,7 +4,7 @@
 
 {%- if request.page_type == 'index' -%}
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Zaria | Fine Fabrics &amp; Ready-to-Wear, UAE Fabric House">
+  <meta property="og:title" content="Zaria | Fine Fabrics, Abayas &amp; Jalabiyas in Dubai, UAE">
 {%- elsif request.page_type == 'product' -%}
   <meta property="og:type" content="product">
   <meta property="og:title" content="{{ product.title | strip_html | escape }}">
@@ -42,8 +42,11 @@
 {%- endif -%}
 
 {%- assign zaria_og_desc = page_description -%}
-{%- if request.page_type == 'index' and zaria_og_desc == blank -%}
-  {%- assign zaria_og_desc = 'Zaria is a UAE house of fine fabrics and ready-to-wear. Premium silk, cotton, chiffon and embellished fabric by the metre, with abayas and jalabiyas designed in Dubai.' -%}
+{%- if request.page_type == 'index' -%}
+  {%- assign zaria_og_desc = 'Shop premium Italian, Turkish and Japanese fabrics by the metre, plus abayas, jalabiyas and sheilas designed in Dubai. Delivery across the UAE.' -%}
+{%- elsif request.page_type == 'product' -%}
+  {%- capture zaria_og_product -%}{%- render 'zaria-seo-description', product: product -%}{%- endcapture -%}
+  {%- if zaria_og_product != blank -%}{%- assign zaria_og_desc = zaria_og_product -%}{%- endif -%}
 {%- endif -%}
 {%- if zaria_og_desc != blank -%}
   <meta property="og:description" content="{{ zaria_og_desc | escape }}">

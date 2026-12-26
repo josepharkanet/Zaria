@@ -1,0 +1,27 @@
+{%- doc -%}
+  Zaria: the fabric collections, linked from the top of All Fabrics. Nothing on the shop linked to
+  them, so neither a shopper nor Google could reach them (SEO plan, 2026-12-26). One quiet line that
+  wraps on a wide screen and slides sideways on a phone. handle ~ label, separated by ||.
+{%- enddoc -%}
+{%- assign zfl_rows = 'silk ~ Silk || silk-blends ~ Silk Blends || cotton ~ Cotton || chiffon ~ Chiffon || velvet ~ Velvet || linen-blends ~ Linen Blends || embellished ~ Embellished || tulle-3d-work ~ Tulle & 3D Work || hand-painted ~ Hand-Painted' | split: '||' -%}
+<style>
+  .zfl { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; margin: 0; padding: 0; list-style: none; }
+  .zfl a { font-family: var(--heading-font-family, 'Jost'), 'Jost', sans-serif; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #111; text-decoration: none; white-space: nowrap; padding: 6px 0; border-bottom: 1px solid transparent; transition: border-color .2s ease; }
+  .zfl a:hover, .zfl a:focus-visible { border-bottom-color: #111; }
+  @media (max-width: 699px) {
+    .zfl { flex-wrap: nowrap; justify-content: flex-start; gap: 22px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--container-gutter, 20px)); padding-inline: var(--container-gutter, 20px); }
+    .zfl::-webkit-scrollbar { display: none; }
+    .zfl a { font-size: 11px; padding: 10px 0; }
+  }
+</style>
+<nav aria-label="Fabric types">
+  <ul class="zfl" role="list">
+    {%- for zfl_row in zfl_rows -%}
+      {%- assign zfl_f = zfl_row | split: '~' -%}
+      {%- assign zfl_h = zfl_f[0] | strip -%}
+      {%- if collections[zfl_h].all_products_count > 0 -%}
+        <li><a href="{{ routes.root_url }}collections/{{ zfl_h }}">{{ zfl_f[1] | strip | escape }}</a></li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+</nav>

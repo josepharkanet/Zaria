@@ -28,7 +28,7 @@
 
     <title>
       {%- if request.page_type == 'index' -%}
-        Zaria | Fine Fabrics &amp; Ready-to-Wear, UAE Fabric House
+        Zaria | Fine Fabrics, Abayas &amp; Jalabiyas in Dubai, UAE
       {%- elsif page_title == blank -%}
         {{- shop.name -}}
       {%- else -%}
@@ -39,8 +39,12 @@
       {%- endif -%}
     </title>
 
+    {%- comment -%}Zaria: titles and descriptions follow the client's on-page SEO plan (2026-12-26). The home page is written here; collections, pages and articles carry theirs in Shopify's "Search engine listing"; products are explained in zaria-seo-description.{%- endcomment -%}
+    {%- capture zaria_product_desc -%}{%- if request.page_type == 'product' -%}{%- render 'zaria-seo-description', product: product -%}{%- endif -%}{%- endcapture -%}
     {%- if request.page_type == 'index' -%}
-      <meta name="description" content="Zaria is a UAE house of fine fabrics and ready-to-wear. Premium silk, cotton, chiffon and embellished fabric by the metre, with abayas and jalabiyas designed in Dubai.">
+      <meta name="description" content="Shop premium Italian, Turkish and Japanese fabrics by the metre, plus abayas, jalabiyas and sheilas designed in Dubai. Delivery across the UAE.">
+    {%- elsif zaria_product_desc != blank -%}
+      <meta name="description" content="{{ zaria_product_desc | escape }}">
     {%- elsif page_description -%}
       <meta name="description" content="{{ page_description | escape }}">
     {%- else -%}
@@ -64,6 +68,11 @@
       {%- if zmeta != blank -%}
         <meta name="description" content="{{ zmeta | escape }}">
       {%- endif -%}
+    {%- endif -%}
+
+    {%- comment -%}Zaria: the wishlist is a tool, not a page anyone should land on from a search (SEO plan, 2026-12-26). The only noindex in the theme.{%- endcomment -%}
+    {%- if request.page_type == 'page' and page.handle == 'wishlist' -%}
+      <meta name="robots" content="noindex, follow">
     {%- endif -%}
 
     <link rel="canonical" href="{{ canonical_url }}">
