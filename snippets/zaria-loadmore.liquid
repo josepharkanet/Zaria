@@ -3,9 +3,11 @@
   on the collection grid. Falls back to standard pagination without JS.
   @param {object} paginate
   @param {boolean} [facet]
+  @param {number} [held] - products on this page that are listed under Kids Fabric instead, so
+    the count underneath tells the truth
 {%- endcomment -%}
 {%- if paginate.pages > 1 -%}
-  <div class="zaria-more" data-zaria-more data-total="{{ paginate.items }}">
+  <div class="zaria-more" data-zaria-more data-total="{{ paginate.items }}" data-held="{{ held | default: 0 }}">
     {%- if paginate.next.is_link -%}
       <a class="zaria-more__btn" href="{{ paginate.next.url }}" data-zaria-more-next rel="next">Load more</a>
     {%- endif -%}
@@ -16,7 +18,7 @@
     (function(){
       var wrap = document.querySelector('[data-zaria-more]');
       if (!wrap || wrap.dataset.zBound) return; wrap.dataset.zBound = '1';
-      var total = parseInt(wrap.getAttribute('data-total'), 10) || 0;
+      var total = (parseInt(wrap.getAttribute('data-total'), 10) || 0) - (parseInt(wrap.getAttribute('data-held'), 10) || 0);
       var list = document.querySelector('product-list.product-list') || document.querySelector('.product-list');
       var countEl = wrap.querySelector('[data-zaria-count]');
       function shown(){ return list ? list.querySelectorAll('product-card, .product-card').length : 0; }
@@ -38,6 +40,8 @@
               list.appendChild(node);
             });
           }
+          var held = doc.querySelector('[data-zaria-more]');
+          if (held) total -= parseInt(held.getAttribute('data-held'), 10) || 0;
           var nb = doc.querySelector('[data-zaria-more-next]');
           if (nb) { btn.setAttribute('href', nb.getAttribute('href')); btn.classList.remove('is-loading'); btn.textContent = 'Load more'; }
           else { btn.remove(); }

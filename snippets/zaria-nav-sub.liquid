@@ -4,12 +4,21 @@
   Edited together with snippets/zaria-nav-panel.
 {%- endcomment -%}
 {%- assign zs_mto_abaya = collections['made-to-order-abaya'].all_products_count | default: 0 -%}
+{%- assign zs_kids = collections['kids-fabric'].all_products_count | default: 0 -%}
 {%- case key -%}
   {%- when 'designers' -%}
     <a href="{{ routes.root_url }}collections/zaria">Zaria</a>
     <a href="{{ routes.root_url }}collections/freya">Freya</a>
+    {%- assign zs_houses = 'thera,habka,after-nine' | split: ',' -%}
+    {%- for zs_h in zs_houses -%}
+      {%- assign zs_c = collections[zs_h] -%}
+      {%- if zs_c.id -%}
+        <a href="{{ zs_c.url }}">{{ zs_c.title | escape }}{% if zs_c.all_products_count == 0 %}<em class="zar-subnote">Coming soon</em>{% endif %}</a>
+      {%- endif -%}
+    {%- endfor -%}
   {%- when 'categories' -%}
     <a href="{{ routes.root_url }}collections/all-fabrics">Fabrics</a>
+    {%- if zs_kids > 0 -%}<a href="{{ routes.root_url }}collections/kids-fabric">Kids Fabric</a>{%- endif -%}
     <a href="{{ routes.root_url }}collections/abayas">Abaya</a>
     <a href="{{ routes.root_url }}collections/jalabiya">Jalabiya</a>
     <a href="{{ routes.root_url }}collections/accessories">Sheila</a>

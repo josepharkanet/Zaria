@@ -137,6 +137,39 @@
     <div class="v-stack gap-6 sm:gap-12">
       {%- if collection.all_products_count == 0 -%}
         {%- comment -%} Zaria: elegant "Coming Soon" state for categories that have no products yet {%- endcomment -%}
+        {%- comment -%}
+          Thera, Habka and After Nine are joining Zaria (client meeting, 2026-12-26). Until a house has
+          pieces its page says so, links its own Instagram and sends enquiries to Zaria's WhatsApp,
+          because Zaria answers for all three. The Instagram address is the collection's
+          custom.instagram field: no address, no button.
+        {%- endcomment -%}
+        {%- assign zcs_houses = 'thera,habka,after-nine' | split: ',' -%}
+        {%- if zcs_houses contains collection.handle -%}
+          {%- assign zcs_insta = collection.metafields.custom.instagram.value | default: collection.metafields.custom.instagram -%}
+          {%- capture zcs_msg -%}Hello Zaria, I would like to know more about {{ collection.title }}.{%- endcapture -%}
+          <div class="empty-state zaria-coming-soon">
+            <div class="prose">
+              <p class="zaria-cs__eyebrow">Coming soon to Zaria</p>
+              <h1 class="zaria-cs__title">{{ collection.title }}</h1>
+              {%- if collection.description != blank -%}
+                <div class="zaria-cs__text">{{ collection.description }}</div>
+              {%- else -%}
+                <p class="zaria-cs__text">{{ collection.title }} is joining Zaria. Orders and enquiries will be looked after by our team in Dubai.</p>
+              {%- endif -%}
+              <p class="zaria-cs__links">
+                <a href="https://wa.me/971527256423?text={{ zcs_msg | url_encode }}" target="_blank" rel="noopener">Ask us on WhatsApp</a>
+                {%- if zcs_insta != blank -%}
+                  <a href="{{ zcs_insta | escape }}" target="_blank" rel="noopener">{{ collection.title }} on Instagram</a>
+                {%- endif -%}
+              </p>
+            </div>
+          </div>
+          <style>
+            .zaria-cs__links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:0}
+            .zaria-cs__links a{display:inline-flex;align-items:center;min-height:50px;padding:0 28px;border:1px solid #161616;font-size:12px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:#161616;transition:background .2s ease,color .2s ease}
+            .zaria-cs__links a:first-child,.zaria-cs__links a:hover{background:#161616;color:#fff}
+          </style>
+        {%- else -%}
         <div class="empty-state zaria-coming-soon">
           <div class="prose">
             <p class="zaria-cs__eyebrow">{{ collection.title }}</p>
@@ -147,6 +180,7 @@
             {%- render 'button', href: routes.all_products_collection_url, size: 'xl', content: button_content -%}
           </div>
         </div>
+        {%- endif -%}
       {%- else -%}
         {%- comment -%}
           Zaria: every collection has a heading for search engines and screen readers, and none on
@@ -157,6 +191,10 @@
 
         {%- if collection.handle == 'all-fabrics' -%}
           {%- render 'zaria-fabric-links' -%}
+        {%- endif -%}
+        {%- if collection.metafields.custom.note != blank -%}
+          <p class="zar-colnote">{{ collection.metafields.custom.note.value | default: collection.metafields.custom.note | escape }}</p>
+          <style>.zar-colnote{margin:0;padding:18px 0 0;text-align:center;font-size:14px;line-height:1.7;color:#4a4a4a}</style>
         {%- endif -%}
 
         {%- if show_filters or section.settings.show_sort_by or section.settings.show_grid_mode_selector or section.settings.show_results_count -%}
@@ -399,7 +437,28 @@
                       endfor
                     endif
 
+                    # Kids Fabric (client meeting, 2026-12-26). A fabric with less than 3 m left, six
+                    # half metres, is listed there and leaves every other grid. It comes back by itself
+                    # when the stock does. A fabric at zero stays where it is and reads Out of stock.
+                    # Nothing is held back unless the Kids page exists and has something on it, so a
+                    # short length can never drop off the shop altogether.
+                    assign zk_on = false
+                    if collection.handle != 'kids-fabric' and collection.handle != 'kids-fabric-picks'
+                      assign zk_live = collections['kids-fabric'].all_products_count | default: 0
+                      if zk_live > 0
+                        assign zk_on = true
+                      endif
+                    endif
+                    assign zk_held = 0
+
                     for product in collection.products
+                      if zk_on and product.tags contains 'Fabric'
+                        assign zk_v = product.variants.first
+                        if zk_v.inventory_management != blank and zk_v.inventory_quantity > 0 and zk_v.inventory_quantity < 6
+                          assign zk_held = zk_held | plus: 1
+                          continue
+                        endif
+                      endif
                       assign pcheck = ',' | append: product.id | append: ','
                       unless offers_seen contains pcheck
                         for block in section.blocks
@@ -410,10 +469,18 @@
                         render 'product-card', product: product, reveal: settings.stagger_products_apparition, position: forloop.index, hide_product_information: section.settings.hide_product_information, stacked: true
                       endunless
                     endfor
+
+                    # Longer fabrics the team wants in both places: tag them "Kids Fabric" and the
+                    # kids-fabric-picks collection brings them in after the short lengths.
+                    if collection.handle == 'kids-fabric' and active_values_count == 0 and paginate.current_page == paginate.pages
+                      for product in collections['kids-fabric-picks'].products limit: 50
+                        render 'product-card', product: product, reveal: settings.stagger_products_apparition, hide_product_information: section.settings.hide_product_information, stacked: true
+                      endfor
+                    endif
                   %}
                 </product-list>
 
-                {%- render 'zaria-loadmore', paginate: paginate, facet: true -%}
+                {%- render 'zaria-loadmore', paginate: paginate, facet: true, held: zk_held -%}
               </div>
             {%- endif -%}
           {%- endpaginate -%}
