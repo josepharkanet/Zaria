@@ -70,6 +70,10 @@
   .zar-back-to-top{right:auto;left:clamp(14px,4vw,26px)}
   @media (max-width:749px){
     .zhelp{gap:10px}
+    /* On a phone the corner is over Add to Cart as it scrolls past, so both buttons step aside. */
+    .zhelp__btn,.zar-back-to-top{transition:opacity .2s ease,visibility .2s ease}
+    .zhelp[data-aside]:not([data-open]) .zhelp__btn{opacity:0;visibility:hidden}
+    body:has(.zhelp[data-aside]) .zar-back-to-top{opacity:0;visibility:hidden}
     .zhelp__btn--wa{width:52px;height:52px}
     .zhelp__btn--ask{width:42px;height:42px}
   }

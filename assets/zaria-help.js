@@ -120,6 +120,7 @@
       var f = faq.filter(function (x) { return KNOWN[i][1].test(x.q); })[0];
       if (f) return { kind: 'answer', faq: f, score: 1, places: [] };
     }
+    if (/^\W*(hi+|hello|hey|salam\w*|good (morning|afternoon|evening)|thanks?( you)?|ok(ay)?)\W*$/i.test(question)) return { kind: 'hello', places: [] };
     if (TEAM.test(question)) return { kind: 'team', places: [] };
     /* Nothing but the name of a thing we sell, or a plain request to see it. */
     var rest = PLACES.reduce(function (t, p) { return t.replace(new RegExp(p[0].source, 'gi'), ' '); }, question);
@@ -205,6 +206,9 @@
       } else if (d.kind === 'browse') {
         say('Here is where to look. If you would like help choosing, our team is on WhatsApp.');
         links.push(whatsapp(question));
+      } else if (d.kind === 'hello') {
+        say('You are welcome. What would you like to know?');
+        return down();
       } else if (d.kind === 'team') {
         say('Our team can answer that for you on WhatsApp. If it is about an order, please add your order number.');
         links = [whatsapp(question)];
@@ -239,6 +243,20 @@
   function close() {
     panel.hidden = true; box.removeAttribute('data-open'); opener.setAttribute('aria-expanded', 'false'); opener.focus();
   }
+  /* Never between a thumb and the button that buys. Watches the bottom strip of the screen for Add to
+     Cart, Checkout and the made-to-order button; the hiding itself is phone-only, in the stylesheet. */
+  if ('IntersectionObserver' in window) {
+    var near = [];
+    var watch = new IntersectionObserver(function (seen) {
+      seen.forEach(function (x) {
+        near = near.filter(function (el) { return el !== x.target; });
+        if (x.isIntersecting) near.push(x.target);
+      });
+      if (near.length) box.setAttribute('data-aside', ''); else box.removeAttribute('data-aside');
+    }, { rootMargin: '-' + Math.max(0, window.innerHeight - 140) + 'px 0px 0px 0px' });
+    document.querySelectorAll('.zpdp__buy-row, main [name="checkout"]').forEach(function (el) { watch.observe(el); });
+  }
+
   opener.addEventListener('click', open);
   box.querySelector('[data-zhelp-close]').addEventListener('click', close);
   box.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { e.stopPropagation(); close(); } });
