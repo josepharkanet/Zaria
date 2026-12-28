@@ -1,0 +1,83 @@
+{%- comment -%}
+  Zaria: the two buttons in the bottom corner of every page (client meeting, 2026-12-26).
+
+  WhatsApp, in its own green, because the outline mark beside the bag was being missed. On a product
+  page the message already names the piece and carries its link.
+
+  Help, above it: a small assistant that answers from the FAQ page and hands over to WhatsApp when it
+  cannot, taking the customer's question along. It reads the FAQ page itself, so changing an answer
+  in the theme editor changes it here too and there is no second copy to keep right. It never makes
+  an answer up. The behaviour is in assets/zaria-help.js.
+
+  The number is Zaria's customer-support line. Automated and promotional messages will have a number
+  of their own, which must not be put here.
+{%- endcomment -%}
+{%- assign zh_number = '971527256423' -%}
+{%- if product -%}
+  {%- capture zh_message -%}Hello Zaria, I have a question about {{ product.title }}. {{ shop.url }}{{ product.url }}{%- endcapture -%}
+{%- else -%}
+  {%- assign zh_message = 'Hello Zaria, I have a question.' -%}
+{%- endif -%}
+<div class="zhelp" data-zhelp data-wa="{{ zh_number }}" data-root="{{ routes.root_url }}"{% if product %} data-piece="{{ product.title | escape }}" data-piece-url="{{ shop.url }}{{ product.url }}"{% endif %}>
+  <section class="zhelp__panel" id="zhelp-panel" role="dialog" aria-label="Zaria help" hidden>
+    <header class="zhelp__head">
+      <p>How can we help?</p>
+      <button type="button" data-zhelp-close aria-label="Close help">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </header>
+    <div class="zhelp__log" data-zhelp-log aria-live="polite"></div>
+    <form class="zhelp__form" data-zhelp-form>
+      <label class="sr-only" for="zhelp-q">Your question</label>
+      <input id="zhelp-q" type="text" autocomplete="off" maxlength="300" placeholder="Type your question" data-zhelp-input>
+      <button type="submit" aria-label="Send">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+  </section>
+  <button type="button" class="zhelp__btn zhelp__btn--ask" data-zhelp-open aria-expanded="false" aria-controls="zhelp-panel" aria-label="Ask a question">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-4.5 4V16H4z"/><path d="M8.5 9h7M8.5 12h4.5"/></svg>
+  </button>
+  <a class="zhelp__btn zhelp__btn--wa" href="https://wa.me/{{ zh_number }}?text={{ zh_message | strip | url_encode }}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
+    {%- render 'icon' with 'whatsapp', width: 30 -%}
+  </a>
+</div>
+<style>
+  .zhelp{position:fixed;right:clamp(14px,4vw,26px);bottom:calc(clamp(14px,4vw,22px) + env(safe-area-inset-bottom,0px));z-index:45;display:flex;flex-direction:column;align-items:center;gap:12px;font-family:var(--text-font-family)}
+  .zhelp__btn{display:grid;place-items:center;border-radius:50%;border:0;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.2);transition:transform .2s ease}
+  .zhelp__btn:hover{transform:translateY(-2px)}
+  .zhelp__btn:focus-visible,.zhelp__head button:focus-visible,.zhelp__form button:focus-visible,.zhelp__chips button:focus-visible{outline:2px solid #161616;outline-offset:3px}
+  .zhelp__btn--wa{width:56px;height:56px;background:#25d366;color:#fff}
+  .zhelp__btn--ask{width:46px;height:46px;background:#161616;color:#fff}
+  .zhelp__panel{position:absolute;right:0;bottom:0;display:flex;flex-direction:column;width:min(370px,calc(100vw - 28px));height:min(560px,calc(100vh - 120px));height:min(560px,calc(100dvh - 120px));background:#fff;border:1px solid #dcd6cd;box-shadow:0 24px 60px -18px rgba(0,0,0,.4)}
+  .zhelp__panel[hidden]{display:none}
+  .zhelp[data-open] .zhelp__btn{visibility:hidden}
+  .zhelp__head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;background:#161616;color:#fff}
+  .zhelp__head p{margin:0;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+  .zhelp__head button{display:grid;place-items:center;width:32px;height:32px;margin:-6px -8px -6px 0;background:none;border:0;color:#fff;cursor:pointer}
+  .zhelp__log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+  .zhelp__say{max-width:88%;padding:11px 14px;background:#f5f2ee;color:#161616;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+  .zhelp__say--me{align-self:flex-end;background:#161616;color:#fff}
+  .zhelp__chips{display:flex;flex-wrap:wrap;gap:8px}
+  .zhelp__chips button,.zhelp__chips a{display:inline-flex;align-items:center;min-height:38px;padding:7px 13px;border:1px solid #dcd6cd;background:#fff;color:#161616;font:inherit;font-size:13px;line-height:1.35;text-align:left;text-decoration:none;cursor:pointer}
+  .zhelp__chips button:hover,.zhelp__chips a:hover{border-color:#161616}
+  .zhelp__chips a.is-wa{background:#25d366;border-color:#25d366;color:#0b2e17;font-weight:500}
+  .zhelp__form{display:flex;border-top:1px solid #dcd6cd}
+  .zhelp__form input{flex:1;min-width:0;height:54px;padding:0 16px;border:0;background:#fff;color:#161616;font:inherit;font-size:16px}
+  .zhelp__form input:focus{outline:none;box-shadow:inset 0 0 0 1px #161616}
+  .zhelp__form button{width:54px;border:0;background:#161616;color:#fff;display:grid;place-items:center;cursor:pointer}
+  /* The arrow back to the top gives up this corner and takes the other one. */
+  .zar-back-to-top{right:auto;left:clamp(14px,4vw,26px)}
+  @media (max-width:749px){
+    .zhelp{gap:10px}
+    /* On a phone the corner is over Add to Cart as it scrolls past, so both buttons step aside. */
+    .zhelp__btn,.zar-back-to-top{transition:opacity .2s ease,visibility .2s ease}
+    .zhelp[data-aside]:not([data-open]) .zhelp__btn{opacity:0;visibility:hidden}
+    body:has(.zhelp[data-aside]) .zar-back-to-top{opacity:0;visibility:hidden}
+    .zhelp__btn--wa{width:52px;height:52px}
+    .zhelp__btn--ask{width:42px;height:42px}
+  }
+  @media (prefers-reduced-motion:reduce){.zhelp__btn{transition:none}.zhelp__btn:hover{transform:none}}
+  @media print{.zhelp{display:none}}
+</style>
+<script src="{{ 'zaria-help.js' | asset_url }}" defer></script>

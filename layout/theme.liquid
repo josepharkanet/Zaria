@@ -361,6 +361,8 @@
 
     {%- comment -%} AI concierge (Gemini via Cloudflare Worker) {%- endcomment -%}
     {%- render 'ai-assistant' -%}
+    {%- comment -%} WhatsApp and the help assistant, bottom corner of every page (client meeting, 2026-12-26) {%- endcomment -%}
+    {%- if request.page_type != 'password' -%}{%- render 'zaria-help' -%}{%- endif -%}
     {%- render 'zaria-quickzoom' -%}
     {%- render 'zaria-soon-sort' -%}
   </body>

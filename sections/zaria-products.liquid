@@ -69,9 +69,19 @@
     {%- assign zpr_cats = zpr_mix | split: ',' -%}
     {%- for zpr_h in zpr_cats -%}
       {%- assign zpr_key = zpr_h | strip -%}
-      {%- assign zpr_first = collections[zpr_key].products.first -%}
-      {%- if zpr_first != blank -%}
-        {%- assign zpr_list = zpr_list | append: zpr_first.handle | append: ',' -%}
+      {%- comment -%}The newest that is on sale by the full length: a short one belongs to Kids
+         Fabric and an empty one to nobody. A flag, not a break (see above).{%- endcomment -%}
+      {%- assign zpr_pick = '' -%}
+      {%- for zpr_p in collections[zpr_key].products limit: 12 -%}
+        {%- if zpr_pick == '' -%}
+          {%- assign zpr_v = zpr_p.variants.first -%}
+          {%- unless zpr_v.inventory_management != blank and zpr_v.inventory_quantity < 6 -%}
+            {%- assign zpr_pick = zpr_p.handle -%}
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if zpr_pick != '' -%}
+        {%- assign zpr_list = zpr_list | append: zpr_pick | append: ',' -%}
       {%- endif -%}
     {%- endfor -%}
   {%- endif -%}

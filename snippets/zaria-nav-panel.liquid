@@ -14,17 +14,33 @@
   sending anyone to an empty page in the meantime.
 {%- endcomment -%}
 {%- assign zp_mto_abaya = collections['made-to-order-abaya'].all_products_count | default: 0 -%}
+{%- assign zp_kids = collections['kids-fabric'].all_products_count | default: 0 -%}
 {%- case key -%}
 
   {%- when 'designers' -%}
     <ul class="header__dropdown-menu unstyled-list" role="list">
       <li><a href="{{ routes.root_url }}collections/zaria" class="link-faded-reverse zar-ddlink">Zaria</a></li>
       <li><a href="{{ routes.root_url }}collections/freya" class="link-faded-reverse zar-ddlink">Freya</a></li>
+      {%- comment -%}
+        Three houses joining Zaria (client meeting, 2026-12-26). Each is a collection with nothing in
+        it yet, so its page reads Coming Soon and opens by itself once pieces carry the house's tag.
+        A line shows only while its collection exists.
+      {%- endcomment -%}
+      {%- assign zp_houses = 'thera,habka,after-nine' | split: ',' -%}
+      {%- for zp_h in zp_houses -%}
+        {%- assign zp_c = collections[zp_h] -%}
+        {%- if zp_c.id -%}
+          <li><a href="{{ zp_c.url }}" class="link-faded-reverse zar-ddlink">{{ zp_c.title | escape }}{% if zp_c.all_products_count == 0 %}<em class="zar-ddnote">Coming soon</em>{% endif %}</a></li>
+        {%- endif -%}
+      {%- endfor -%}
     </ul>
 
   {%- when 'categories' -%}
     <ul class="header__dropdown-menu unstyled-list" role="list">
       <li><a href="{{ routes.root_url }}collections/all-fabrics" class="link-faded-reverse zar-ddlink">{% render 'zaria-mega-icon', name: 'silk' %}Fabrics</a></li>
+      {%- if zp_kids > 0 -%}
+        <li><a href="{{ routes.root_url }}collections/kids-fabric" class="link-faded-reverse zar-ddlink">{% render 'zaria-mega-icon', name: 'kids' %}Kids Fabric</a></li>
+      {%- endif -%}
       <li><a href="{{ routes.root_url }}collections/abayas" class="link-faded-reverse zar-ddlink">{% render 'zaria-mega-icon', name: 'abaya' %}Abaya</a></li>
       <li><a href="{{ routes.root_url }}collections/jalabiya" class="link-faded-reverse zar-ddlink">{% render 'zaria-mega-icon', name: 'jalabiya' %}Jalabiya</a></li>
       <li><a href="{{ routes.root_url }}collections/accessories" class="link-faded-reverse zar-ddlink">{% render 'zaria-mega-icon', name: 'veil' %}Sheila</a></li>
