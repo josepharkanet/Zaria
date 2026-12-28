@@ -51,17 +51,10 @@
           "settings": {
             "text": "Complimentary UAE delivery on every order"
           }
-        },
-        "welcome": {
-          "type": "message",
-          "settings": {
-            "text": "New to Zaria? 15% off your first order with code WELCOME15"
-          }
         }
       },
       "block_order": [
-        "offer",
-        "welcome"
+        "offer"
       ],
       "settings": {
         "color_scheme": "scheme-3",
