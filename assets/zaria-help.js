@@ -38,6 +38,12 @@
   var FOLD = {};
   Object.keys(SAME).forEach(function (k) { SAME[k].split(' ').forEach(function (w) { FOLD[w] = k; }); });
 
+  /* Everyday words. They may add to a match but never make one: "can we come and buy" is not a
+     question about where fabrics come from. */
+  var WEAK = {};
+  'come comes coming take taken use used using piece pieces look looks work working find start keep thing people new good nice best sell help today tomorrow open pick'
+    .split(' ').forEach(function (w) { WEAK[w] = 1; });
+
   function words(s) {
     return String(s || '').toLowerCase().replace(/[\u2019']/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ')
       .filter(function (w) { return w && !STOP[w]; })
@@ -59,12 +65,12 @@
     qw.forEach(function (w) { w8[w] = weight(w); total += w8[w]; });
     var top = null;
     rows.forEach(function (r) {
-      var got = 0, inTitle = 0;
+      var got = 0, inTitle = 0, strong = 0;
       qw.forEach(function (w) {
-        if (r.q.indexOf(w) > -1) { got += w8[w]; inTitle++; }
+        if (r.q.indexOf(w) > -1) { got += w8[w]; inTitle++; if (!WEAK[w]) strong++; }
         else if (r.a.indexOf(w) > -1) got += w8[w] * 0.45;
       });
-      if (!inTitle) got *= 0.6;
+      if (!strong) got *= 0.6;
       /* Between two entries that hold the same words, the shorter question is the closer one. */
       var score = got / total + (inTitle / Math.max(r.q.length, 1)) * 0.12;
       if (!top || score > top.score) top = { f: r.f, score: score };
@@ -91,12 +97,13 @@
   var TEAM = /\b(track|tracking|where('?s| is) my|not (received|arrived)|late|wrong (item|piece|colou?r)|damaged|faulty|complain\w*|human|agent|person|someone|whats ?app|discounts?|coupons?|promo codes?|voucher|cash|cod|tabby|tamara|instal+ments?|apple pay|google pay|cards?|wholesale|bulk|vat|invoice|showroom|visit|samples?|swatch\w*|width|wide|(price|cost) of (this|it|the)|how much (is|for) (this|it)|genuine|authentic|original|real|pure)\b/i;
 
   /* These go to the team even when a word in them matches an answer. */
-  var FIRST = /\bgift\b|\bwhere('?s| is) my\b|\bnot (received|arrived)\b|\b(genuine|authentic|pure|real)\b(?!.*\bcolou?r)|\b(wholesale|bulk)\b/i;
+  var FIRST = /\bgift\b|\bwhere('?s| is) my\b|\bnot (received|arrived)\b|\b(genuine|authentic|pure|real)\b(?!.*\bcolou?r)|\b(wholesale|bulk)\b|\b(who|where)\b.*\bmade\b(?!.*\bfabrics?\b)|\bpayments?\b.*\b(fail\w*|declin\w*|not work\w*|problem|error|stuck|pending)|\b(declined|paid but|charged twice|double charged?|confirmation)\b|\b(change|wrong|mistake|update|edit)\b.*\baddress|\b(pick ?up|collect)\b(?!.*\b(return|exchange)\b)|^\W*((what('?s| is) the |the )?(price|cost|rate)|how much)( please| pls)?\W*$/i;
 
   /* The questions people ask most, each pointed at the FAQ entry that answers it. The answer is still
      the page's own; if that entry is ever taken off the page the match falls through to the words. */
   var KNOWN = [
     /* Knowledge base */
+    [/\bhow much (for|is|are) (\d|one|two|three|half|a met)/i, /sold and priced/i],
     [/\bwelcome ?(10|code|offer|discount|coupon)\b|\b(instagram|insta|ad)\b.*\b(code|offer|discount|coupon)\b|\b(code|offer|discount|coupon)\b.*\b(instagram|insta|ad)\b|\b(first (order|time|purchase)|new customer)\b/i, /welcome code/i],
     [/\b(how|where)\b.*\b(use|apply|enter|put|add|redeem)\b.*\b(code|coupon|promo|voucher)|\b(code|coupon|voucher)\b.*\b(not work\w*|doesn'?t work|refused|invalid|where|how)\b/i, /use a discount code/i],
     [/\b(two|2|both|multiple|combine|several)\b.*\b(codes?|coupons?|discounts?)|\b(codes?|coupons?|discounts?)\b.*\b(together|combine\w*)/i, /two codes/i],
@@ -124,15 +131,19 @@
     [/^(?!.*\b(fit|size|return|exchange|deliver\w*|long|when)\b).*(\bready[ -]?(to[ -]?wear|made)\b|\brtw\b)/i, /ready-to-wear\?/i],
     [/\bsize (chart|guide)\b|\bmeasurement chart\b/i, /size chart/i],
     [/\b(sheilas?|shaylas?|hijabs?|scarf|scarves)\b/i, /sheilas/i],
+    [/\bdeliver\w*\b.*\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday|weekends?)\b/i, /how long will/i],
     [/\b(open|opening|closed?|hours|timings?|friday|sunday|weekend)\b/i, /opening hours/i],
     [/\b(visit|showroom|store|shop in person|branch(es)?|boutique|see (it|them|the fabrics?) in person)\b/i, /can i visit/i],
     [/\b(hiring|jobs?|vacanc(y|ies)|careers?|work (with|for) you)\b/i, /hiring/i],
     [/\bbrands?\b|\b(which|what|other) designers?\b|\b(what|who) is freya\b|\b(thera|habka|after nine)\b/i, /which brands/i],
-    [/\b(company|licen[cs]e|legal|registered|trade licen[cs]e)\b/i, /which company/i],
+    [/^(?!.*\bdeliver).*\b(company|licen[cs]e|legal|registered|trade licen[cs]e)\b/i, /which company/i],
     [/\b(who (is|are) (zaria|you)|about (zaria|you)|what is zaria)\b/i, /who is zaria/i],
     [/\bwhat (do|can) (you|i) (sell|buy|offer|have)\b/i, /what do you sell/i],
     [/\b(wishlist|wish list|favou?rites?|save (it|this|pieces?|items?))\b/i, /save pieces/i],
     [/\b(contact|e-?mail|phone|whatsapp number|call you|reach you)\b/i, /phone and whatsapp/i],
+    [/\bcall\b/i, /phone and whatsapp/i],
+    [/\b(come|walk) (in|and|over|to (you|your|the|zaria)|there|by|tomorrow|today|now)\b|\b(can|could|may) (i|we) (come|visit|walk in)\b|\bin person\b|\b(physical|real) (shop|store)\b|\b(are you|you are|based) in (dubai|sharjah|the uae|uae)\b/i, /can i visit/i],
+    [/\b(make|sew|stitch|tailor)\b.*\b(dress(es)?|gowns?|abayas?|jalabiyas?|kaftans?|clothes|for me)\b/i, /made-to-measure/i],
     /* FAQ page */
     [/\b(cancel|change|amend|edit)\b.*\border\b|\border\b.*\b(cancel|change|amend)/i, /cancel/i],
     [/\b(how long|when (will|do|can)|delivery time|how (many|soon|fast)\b.*\b(days?|deliver\w*|arrive)|how (soon|fast|quick\w*)|same day|next day|urgent)/i, /how long/i],
@@ -160,6 +171,8 @@
     var places = PLACES.filter(function (p) { return p[0].test(question); })
       .filter(function (p, i, all) { return p[1] !== 'All Fabrics' || all.length === 1; }).slice(0, 2);
     if (FIRST.test(question)) return { kind: 'team', places: [] };
+    /* "Abaya price": the prices are on the pieces, so show them. */
+    if (places.length && !/sheila|shayla|hijab/i.test(question) && /^\W*((what|how much|is|are|the|of|for|an?|your|price|prices|cost|please|do|does)\W+)*[\w &]{3,24}\W+(price|prices|cost)\W*$|^\W*(the )?(price|prices|cost) (of|for)\b/i.test(question)) return { kind: 'browse', places: places };
     for (var i = 0; i < KNOWN.length; i++) {
       if (!KNOWN[i][0].test(question)) continue;
       var f = faq.filter(function (x) { return KNOWN[i][1].test(x.q); })[0];
@@ -181,7 +194,7 @@
   if (!box) return;
   var panel = box.querySelector('.zhelp__panel'), log = box.querySelector('[data-zhelp-log]'),
       form = box.querySelector('[data-zhelp-form]'), input = box.querySelector('[data-zhelp-input]'),
-      opener = box.querySelector('[data-zhelp-open]');
+      opener = box.querySelector('[data-zhelp-open]'), mark = box.querySelector('[data-zhelp-mark]');
   var base = (box.getAttribute('data-root') || '/').replace(/\/?$/, '/');
   var faq = null, loading = null, started = false;
 
@@ -238,7 +251,8 @@
     row.className = 'zhelp__chips';
     list.forEach(function (c) {
       var el = document.createElement(c.href ? 'a' : 'button');
-      el.textContent = c.label;
+      if (c.wa && mark) el.appendChild(mark.content.cloneNode(true));
+      el.appendChild(document.createTextNode(c.label));
       if (c.href) { el.href = c.href; if (c.wa) { el.className = 'is-wa'; el.target = '_blank'; el.rel = 'noopener'; } }
       else { el.type = 'button'; el.addEventListener('click', function () { ask(c.ask || c.label); }); }
       row.appendChild(el);
