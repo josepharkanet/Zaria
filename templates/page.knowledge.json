@@ -102,7 +102,7 @@
           "type": "question",
           "settings": {
             "question": "How wide are your fabrics?",
-            "answer": "<p>Most are 58 inches (147 cm) wide, and some are 44 inches (112 cm). The width is in the description on the fabric's page. If you do not see it there, ask us and we will check for you.</p>"
+            "answer": "<p>Most are between 56 and 60 inches (142 to 152 cm) wide, and some are 44 inches (112 cm). The exact width is in the description on the fabric's page.</p>"
           }
         },
         "q3_4": {
