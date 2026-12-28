@@ -55,7 +55,7 @@
         "welcome": {
           "type": "message",
           "settings": {
-            "text": "New to Zaria? 15% off full-price pieces with code WELCOME15"
+            "text": "New to Zaria? 10% off full-price pieces with code WELCOME10"
           }
         }
       },

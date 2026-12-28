@@ -269,6 +269,13 @@
             "question": "How do I save pieces I like?",
             "answer": "<p>Tap the heart on any piece. You will find everything you saved by tapping the heart at the top of the page.</p>"
           }
+        },
+        "q_welcome": {
+          "type": "question",
+          "settings": {
+            "question": "Do you have a welcome code?",
+            "answer": "<p>Yes. Code WELCOME10 takes 10% off full-price pieces, once for each customer. It does not work on sale prices or together with another code.</p>"
+          }
         }
       },
       "block_order": [
@@ -281,6 +288,7 @@
         "q1_6",
         "q1_7",
         "cat2",
+        "q_welcome",
         "q2_1",
         "q2_2",
         "cat3",

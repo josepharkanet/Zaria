@@ -97,6 +97,7 @@
      the page's own; if that entry is ever taken off the page the match falls through to the words. */
   var KNOWN = [
     /* Knowledge base */
+    [/\bwelcome ?(10|code|offer|discount|coupon)\b|\b(instagram|insta|ad)\b.*\b(code|offer|discount|coupon)\b|\b(code|offer|discount|coupon)\b.*\b(instagram|insta|ad)\b|\b(first (order|time|purchase)|new customer)\b/i, /welcome code/i],
     [/\b(how|where)\b.*\b(use|apply|enter|put|add|redeem)\b.*\b(code|coupon|promo|voucher)|\b(code|coupon|voucher)\b.*\b(not work\w*|doesn'?t work|refused|invalid|where|how)\b/i, /use a discount code/i],
     [/\b(two|2|both|multiple|combine|several)\b.*\b(codes?|coupons?|discounts?)|\b(codes?|coupons?|discounts?)\b.*\b(together|combine\w*)/i, /two codes/i],
     [/\b(offers?|sales?|discounts?|coupons?|promos?|promotions?|codes?|vouchers?|deals?)\b/i, /what offers/i],
@@ -264,6 +265,8 @@
       if (d.kind === 'answer') {
         say(d.faq.a);
         (d.faq.links || []).forEach(function (l) { links.push(l); });
+        /* The welcome code is not in the shop's own data, so the offers answer points to its question. */
+        if (/what offers/i.test(d.faq.q) && list.some(function (e) { return /welcome code/i.test(e.q); })) links.push({ label: 'Do you have a welcome code?' });
         if (!links.length && /returns and exchanges policy/i.test(d.faq.a)) links.push({ label: 'Read the policy', href: base + 'policies/refund-policy' });
         if (/design your look page/i.test(d.faq.a)) links.push({ label: 'Design Your Look', href: base + 'pages/design-your-look' });
         links.push({ label: 'Not your question? Ask us', wa: true, href: whatsapp(question).href });
