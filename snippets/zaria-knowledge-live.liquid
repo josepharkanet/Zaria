@@ -1,0 +1,114 @@
+{%- comment -%}
+  Zaria: the part of the knowledge base nobody has to keep up to date (2026-12-28). It is read from
+  the shop each time the page opens: the sale, the Kids Fabric code, the sheila price and which
+  houses are still to come. The rest of the knowledge base is templates/page.knowledge.json, edited
+  in the theme editor. assets/zaria-help.js reads both, with the FAQ page.
+
+  A missing collection counts as text and not as 0, so every count has a default.
+{%- endcomment -%}
+{%- liquid
+  assign zk_offers = ''
+
+  assign zk_same = 0
+  assign zk_mixed = false
+  for product in collections['all-fabrics'].products limit: 12
+    assign zk_off = 0
+    if product.compare_at_price > product.price
+      assign zk_off = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round
+    endif
+    if forloop.first
+      assign zk_same = zk_off
+    elsif zk_off != zk_same
+      assign zk_mixed = true
+    endif
+  endfor
+  if zk_mixed
+    assign zk_offers = zk_offers | append: 'Many of our fabrics are on sale now. '
+  elsif zk_same > 0
+    assign zk_offers = zk_offers | append: 'Our fabrics are ' | append: zk_same | append: '% off now. '
+  endif
+
+  assign zk_wear = false
+  for product in collections['freya'].products limit: 8
+    if product.compare_at_price > product.price
+      assign zk_wear = true
+    endif
+  endfor
+  if zk_wear
+    assign zk_offers = zk_offers | append: 'Ready-to-wear abayas and jalabiyas are on sale too. '
+  endif
+  if zk_offers != ''
+    assign zk_offers = zk_offers | append: 'The price you see already includes the sale. '
+  endif
+
+  assign zk_kids = collections['kids-fabric'].all_products_count | default: 0
+  assign zk_note = collections['kids-fabric'].metafields.custom.note.value | default: ''
+  if zk_kids > 0 and zk_note contains 'with code '
+    assign zk_code = zk_note | split: 'with code ' | last | split: '.' | first | strip
+    assign zk_cut = zk_note | split: '% off' | first | split: ' ' | last
+    assign zk_offers = zk_offers | append: 'On Kids Fabric, code ' | append: zk_code | append: ' takes another ' | append: zk_cut | append: '% off. '
+  endif
+
+  if zk_offers == ''
+    assign zk_offers = 'There is no sale running at the moment.'
+  endif
+
+  assign zk_soon = ''
+  assign zk_houses = 'thera,habka,after-nine' | split: ','
+  for zk_h in zk_houses
+    if collections[zk_h].title != blank
+      assign zk_n = collections[zk_h].all_products_count | default: 0
+      if zk_n == 0
+        assign zk_soon = zk_soon | append: collections[zk_h].title | append: ','
+      endif
+    endif
+  endfor
+  assign zk_brands = 'Zaria and Freya. '
+  assign zk_list = zk_soon | split: ','
+  if zk_list.size == 1
+    assign zk_brands = zk_brands | append: zk_list[0] | append: ' is coming soon.'
+  elsif zk_list.size > 1
+    assign zk_last = zk_list | last
+    assign zk_tail = ' and ' | append: zk_last
+    assign zk_cutoff = ', ' | append: zk_last
+    assign zk_brands = zk_list | join: ', ' | replace: zk_cutoff, zk_tail | prepend: zk_brands | append: ' are coming soon.'
+  endif
+
+  assign zk_low = 0
+  for product in collections['accessories'].products limit: 50
+    if zk_low == 0 or product.price_min < zk_low
+      assign zk_low = product.price_min
+    endif
+  endfor
+  assign zk_sheila = 'Yes, in many colours'
+  if zk_low > 0
+    assign zk_amount = zk_low | divided_by: 100
+    assign zk_sheila = zk_sheila | append: ', from AED ' | append: zk_amount
+  endif
+  assign zk_sheila = zk_sheila | append: '. You can also add a matching sheila on the page of a jalabiya.'
+-%}
+{%- capture zk_offers_html -%}<p>{{ zk_offers | strip }}{% if zk_offers contains '%' or zk_offers contains 'on sale' %} See <a href="/collections/sale">Sale</a>{% if zk_kids > 0 %} and <a href="/collections/kids-fabric">Kids Fabric</a>{% endif %}.{% endif %}</p>{%- endcapture -%}
+{%- capture zk_sheila_html -%}<p>{{ zk_sheila }} See <a href="/collections/accessories">Sheilas</a>.</p>{%- endcapture -%}
+{%- capture zk_brands_html -%}<p>{{ zk_brands }}</p>{%- endcapture -%}
+<div class="container container--md zk-live">
+  <p class="h4">Live from the shop</p>
+  <p class="zk-live__note">These answers write themselves from the prices and collections in the shop. There is nothing to edit here.</p>
+  <dl>
+    <dt>What offers do you have now?</dt><dd class="prose">{{ zk_offers_html }}</dd>
+    <dt>Which brands do you carry?</dt><dd class="prose">{{ zk_brands_html }}</dd>
+    <dt>Do you have sheilas?</dt><dd class="prose">{{ zk_sheila_html }}</dd>
+  </dl>
+</div>
+<style>
+  .zk-live{padding-block:0 clamp(3rem,6vw,5rem)}
+  .zk-live__note{color:#4a4a4a;margin:6px 0 18px}
+  .zk-live dt{font-weight:500;padding-top:18px;border-top:1px solid rgba(0,0,0,.12)}
+  .zk-live dd{margin:6px 0 18px}
+</style>
+<script type="application/json" data-zaria-live>
+[
+  {"q": "What offers do you have now?", "a": {{ zk_offers_html | json }}},
+  {"q": "Which brands do you carry?", "a": {{ zk_brands_html | json }}},
+  {"q": "Do you have sheilas?", "a": {{ zk_sheila_html | json }}}
+]
+</script>

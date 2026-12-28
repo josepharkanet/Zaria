@@ -1,0 +1,326 @@
+{
+  "sections": {
+    "knowledge": {
+      "type": "faq",
+      "blocks": {
+        "cat1": {
+          "type": "category",
+          "settings": {
+            "title": "About Zaria"
+          }
+        },
+        "q1_1": {
+          "type": "question",
+          "settings": {
+            "question": "Who is Zaria?",
+            "answer": "<p>Zaria is a fashion house born in the United Arab Emirates. We sell premium fabrics by the metre, abayas, jalabiyas and sheilas, all online at zaria.ae. Read more in <a href=\"/pages/our-story\">Our Story</a>.</p>"
+          }
+        },
+        "q1_2": {
+          "type": "question",
+          "settings": {
+            "question": "What do you sell?",
+            "answer": "<p>Fabrics by the metre, ready-to-wear abayas and jalabiyas, our made-to-order Secret Garden jalabiyas, and sheilas. Start with <a href=\"/collections/all-fabrics\">All Fabrics</a> or <a href=\"/collections/freya\">Ready to Wear</a>.</p>"
+          }
+        },
+        "q1_3": {
+          "type": "question",
+          "settings": {
+            "question": "Can I visit you?",
+            "answer": "<p>Yes, by appointment. We are based in Dubai. Please message us on WhatsApp first and our team will arrange a time with you.</p>"
+          }
+        },
+        "q1_4": {
+          "type": "question",
+          "settings": {
+            "question": "What are your opening hours?",
+            "answer": "<p>Our team is here Saturday to Thursday, 10am to 8pm UAE time. You can order on the website at any time.</p>"
+          }
+        },
+        "q1_5": {
+          "type": "question",
+          "settings": {
+            "question": "What is your phone and WhatsApp number?",
+            "answer": "<p>Call or WhatsApp us on +971 52 725 6423, or email hello@zaria.ae. We reply within one business day.</p>"
+          }
+        },
+        "q1_6": {
+          "type": "question",
+          "settings": {
+            "question": "Which company runs Zaria?",
+            "answer": "<p>Zaria is operated by Zaria Fashion FZE, licensed by the Sharjah Research Technology and Innovation Park, trade licence number 11696.</p>"
+          }
+        },
+        "q1_7": {
+          "type": "question",
+          "settings": {
+            "question": "Are you hiring?",
+            "answer": "<p>We are always glad to hear from people who love craft and detail, even when no role is listed. Please see our <a href=\"/pages/careers\">Careers</a> page.</p>"
+          }
+        },
+        "cat2": {
+          "type": "category",
+          "settings": {
+            "title": "Discount codes"
+          }
+        },
+        "q2_1": {
+          "type": "question",
+          "settings": {
+            "question": "How do I use a discount code?",
+            "answer": "<p>Add your pieces to the bag and go to checkout. Type the code in the Discount code box and press Apply. On a phone, tap Add discount or open Order summary to see the box.</p>"
+          }
+        },
+        "q2_2": {
+          "type": "question",
+          "settings": {
+            "question": "Can I use two codes together?",
+            "answer": "<p>No, only one code works on each order. If a code is refused, it does not cover the pieces in your bag.</p>"
+          }
+        },
+        "cat3": {
+          "type": "category",
+          "settings": {
+            "title": "Fabrics"
+          }
+        },
+        "q3_1": {
+          "type": "question",
+          "settings": {
+            "question": "Which fabrics do you have?",
+            "answer": "<p>Silk and silk blends, Tencel silk jacquard, cotton, chiffon, velvet, linen blends, crepe, organza, embellished fabrics, tulle and hand-painted pieces. See them all in <a href=\"/collections/all-fabrics\">All Fabrics</a>.</p>"
+          }
+        },
+        "q3_2": {
+          "type": "question",
+          "settings": {
+            "question": "Where do your fabrics come from?",
+            "answer": "<p>Many of our fabrics are Italian, Japanese or Turkish, and we also have a few French and Indian ones. Where we name the origin, you will find it in the fabric's title.</p>"
+          }
+        },
+        "q3_3": {
+          "type": "question",
+          "settings": {
+            "question": "How wide are your fabrics?",
+            "answer": "<p>Most are 58 inches (147 cm) wide, and some are 44 inches (112 cm). The width is in the description on the fabric's page. If you do not see it there, ask us and we will check for you.</p>"
+          }
+        },
+        "q3_4": {
+          "type": "question",
+          "settings": {
+            "question": "What is the shortest length I can buy?",
+            "answer": "<p>Half a metre. After that you go up in steps of half a metre, as far as our stock allows.</p>"
+          }
+        },
+        "q3_5": {
+          "type": "question",
+          "settings": {
+            "question": "What is Kids Fabric?",
+            "answer": "<p>Short lengths under 3 metres, just right for children's clothes. They are sold by the half metre like our other fabrics. See <a href=\"/collections/kids-fabric\">Kids Fabric</a>.</p>"
+          }
+        },
+        "q3_6": {
+          "type": "question",
+          "settings": {
+            "question": "Which fabric is best for an abaya?",
+            "answer": "<p>For every day, choose fabrics that breathe, such as cotton, linen blends and light crepe. For occasions, chiffon and organza bring movement, and silk or velvet suits winter evenings. Read our <a href=\"/blogs/journal/how-to-choose-the-perfect-fabric-for-your-abaya\">abaya fabric guide</a>.</p>"
+          }
+        },
+        "q3_7": {
+          "type": "question",
+          "settings": {
+            "question": "Will the colour match the photo?",
+            "answer": "<p>We photograph every fabric as faithfully as we can, but colours can look slightly different on your screen and in different light. If the exact shade matters, message us before you order.</p>"
+          }
+        },
+        "q3_8": {
+          "type": "question",
+          "settings": {
+            "question": "What does out of stock mean?",
+            "answer": "<p>It means the piece cannot be ordered now, or that there is not enough left for the length you chose. Try a shorter length, or ask us on WhatsApp if more is coming.</p>"
+          }
+        },
+        "q3_9": {
+          "type": "question",
+          "settings": {
+            "question": "Can I exchange a fabric?",
+            "answer": "<p>Yes, within 48 hours of receiving it, as long as you have not cut, stitched, washed or altered it. Our team checks and approves each exchange. Please see our <a href=\"/policies/refund-policy\">Returns and Exchanges policy</a>.</p>"
+          }
+        },
+        "cat4": {
+          "type": "category",
+          "settings": {
+            "title": "Abayas and jalabiyas"
+          }
+        },
+        "q4_1": {
+          "type": "question",
+          "settings": {
+            "question": "What is ready-to-wear?",
+            "answer": "<p>Finished abayas and jalabiyas, ready in 5-7 working days. Most are one of a kind, so when a piece is sold it is gone. See <a href=\"/collections/freya\">Ready to Wear</a>.</p>"
+          }
+        },
+        "q4_2": {
+          "type": "question",
+          "settings": {
+            "question": "What is the Secret Garden collection?",
+            "answer": "<p>Secret Garden is our made-to-order collection. You choose the jalabiya and the fabric, and we cut it to your own measurements in 10-15 working days.</p>"
+          }
+        },
+        "q4_3": {
+          "type": "question",
+          "settings": {
+            "question": "How do I order a made-to-order jalabiya?",
+            "answer": "<p>Open the Secret Garden jalabiya you like, choose your fabric, enter your measurements and add it to your bag. The page shows where to measure, and you can add a matching sheila.</p>"
+          }
+        },
+        "q4_4": {
+          "type": "question",
+          "settings": {
+            "question": "Is there a size chart?",
+            "answer": "<p>Yes. Open Size Chart on any abaya or jalabiya page. It is in inches with centimetres beside them. Ready-to-wear pages also give the length, sleeve and size of the piece itself.</p>"
+          }
+        },
+        "cat5": {
+          "type": "category",
+          "settings": {
+            "title": "Paying"
+          }
+        },
+        "q5_1": {
+          "type": "question",
+          "settings": {
+            "question": "How can I pay?",
+            "answer": "<p>Online at checkout with Visa, Mastercard, American Express, Discover, Diners Club, UnionPay or Samsung Pay. You pay on the secure page of N-Genius Online by Network.</p>"
+          }
+        },
+        "q5_2": {
+          "type": "question",
+          "settings": {
+            "question": "Do you offer cash on delivery or instalments?",
+            "answer": "<p>Not at the moment. All orders are paid online at checkout.</p>"
+          }
+        },
+        "q5_3": {
+          "type": "question",
+          "settings": {
+            "question": "Is it safe to pay online?",
+            "answer": "<p>Yes. Payments are encrypted, and you enter your card details on the secure page of our payment provider, N-Genius Online by Network.</p>"
+          }
+        },
+        "cat6": {
+          "type": "category",
+          "settings": {
+            "title": "Orders and help"
+          }
+        },
+        "q6_1": {
+          "type": "question",
+          "settings": {
+            "question": "How do I place an order?",
+            "answer": "<p>Open a piece, choose your length or size, and add it to your bag. In the bag, accept the terms and go to checkout, then enter your UAE address and pay. We email you a confirmation.</p>"
+          }
+        },
+        "q6_2": {
+          "type": "question",
+          "settings": {
+            "question": "How do I track my order?",
+            "answer": "<p>We email you when your order is confirmed and again as it moves towards you. If you would like an update, send us your order number on WhatsApp.</p>"
+          }
+        },
+        "q6_3": {
+          "type": "question",
+          "settings": {
+            "question": "Do you deliver outside the UAE?",
+            "answer": "<p>Our online checkout takes UAE addresses only at the moment. If you live in another country, please message us on WhatsApp before you order and our team will tell you what is possible.</p>"
+          }
+        },
+        "q6_4": {
+          "type": "question",
+          "settings": {
+            "question": "What if my item is damaged or wrong?",
+            "answer": "<p>We are sorry. Please email hello@zaria.ae within 48 hours of receiving your order, with your order number and photos of the item and packaging if you can, and we will put it right.</p>"
+          }
+        },
+        "q6_5": {
+          "type": "question",
+          "settings": {
+            "question": "When will I get my refund?",
+            "answer": "<p>Once a refund is approved, it goes back to the card or payment method you used. Your bank may need extra time to show it.</p>"
+          }
+        },
+        "q6_6": {
+          "type": "question",
+          "settings": {
+            "question": "Who pays for delivery on an exchange?",
+            "answer": "<p>If you chose a different size or colour, collection and delivery charges may apply, and we tell you before we arrange it. If the mistake was ours, we cover the cost.</p>"
+          }
+        },
+        "q6_7": {
+          "type": "question",
+          "settings": {
+            "question": "What if something sells out after I order?",
+            "answer": "<p>We contact you and offer another piece or a refund.</p>"
+          }
+        },
+        "q6_8": {
+          "type": "question",
+          "settings": {
+            "question": "How do I save pieces I like?",
+            "answer": "<p>Tap the heart on any piece. You will find everything you saved by tapping the heart at the top of the page.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "cat1",
+        "q1_1",
+        "q1_2",
+        "q1_3",
+        "q1_4",
+        "q1_5",
+        "q1_6",
+        "q1_7",
+        "cat2",
+        "q2_1",
+        "q2_2",
+        "cat3",
+        "q3_1",
+        "q3_2",
+        "q3_3",
+        "q3_4",
+        "q3_5",
+        "q3_6",
+        "q3_7",
+        "q3_8",
+        "q3_9",
+        "cat4",
+        "q4_1",
+        "q4_2",
+        "q4_3",
+        "q4_4",
+        "cat5",
+        "q5_1",
+        "q5_2",
+        "q5_3",
+        "cat6",
+        "q6_1",
+        "q6_2",
+        "q6_3",
+        "q6_4",
+        "q6_5",
+        "q6_6",
+        "q6_7",
+        "q6_8"
+      ],
+      "settings": {
+        "title": "Zaria Knowledge Base",
+        "subheading": "",
+        "show_categories": true,
+        "content": "<p>The Help window on the website answers from this page, from the FAQ page and from the shop itself.</p>"
+      }
+    }
+  },
+  "order": [
+    "knowledge"
+  ]
+}

@@ -73,8 +73,8 @@
       {%- endif -%}
     {%- endif -%}
 
-    {%- comment -%}Zaria: the wishlist is a tool, not a page anyone should land on from a search (SEO plan, 2026-12-26). The only noindex in the theme.{%- endcomment -%}
-    {%- if request.page_type == 'page' and page.handle == 'wishlist' -%}
+    {%- comment -%}Zaria: the wishlist is a tool and the knowledge base is for the Help window, not pages anyone should land on from a search (SEO plan, 2026-12-26). The only noindex in the theme.{%- endcomment -%}
+    {%- if request.page_type == 'page' and page.handle == 'wishlist' or template.suffix == 'knowledge' -%}
       <meta name="robots" content="noindex, follow">
     {%- endif -%}
 
@@ -224,6 +224,7 @@
 
     <main id="main" class="anchor">
       {{ content_for_layout }}
+      {%- if template.suffix == 'knowledge' -%}{%- render 'zaria-knowledge-live' -%}{%- endif -%}
 
       {%- comment -%}
         IMPLEMENTATION NOTE: For best semantics, having the footer group outside the main would be slightly better, but
