@@ -19,7 +19,9 @@
     {%- for zfl_row in zfl_rows -%}
       {%- assign zfl_f = zfl_row | split: '~' -%}
       {%- assign zfl_h = zfl_f[0] | strip -%}
-      {%- if collections[zfl_h].all_products_count > 0 -%}
+      {%- comment -%}A collection that does not exist counts as text, not 0, so the default is needed{%- endcomment -%}
+      {%- assign zfl_n = collections[zfl_h].all_products_count | default: 0 -%}
+      {%- if zfl_n > 0 -%}
         <li><a href="{{ routes.root_url }}collections/{{ zfl_h }}">{{ zfl_f[1] | strip | escape }}</a></li>
       {%- endif -%}
     {%- endfor -%}
