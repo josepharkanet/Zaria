@@ -9,7 +9,8 @@
   Three metres is the shortest length the atelier will cut, so a bolt with less than that left
   cannot be designed from at all and the button is not drawn.
 
-  Usage: {% render 'zaria-design-form', product: product, variant: fv %}
+  Usage: {% render 'zaria-design-form', product: product, variant: fv, wide: 44 %}
+  (wide: the fabric's width in inches, read from its description by the product page)
 {%- endcomment -%}
 {%- assign zdf_variant = variant | default: product.selected_or_first_available_variant -%}
 {%- assign zdf_designs = collections['ramadan-2027'].products -%}
@@ -28,7 +29,10 @@
   four figures on the page are the four the client gave and the rule below the table - half a
   metre on from the last band for a piece longer than the table covers - is only a safety net.
 
-  The same four figures are in zaria-fabric-choice.liquid, which prices the cloth on the
+  A fabric 44 inches wide or less takes 4, 4.5 and 5.5 m instead (client, 2026-12-28), and
+  goes on to 6 above 63 in, a length they do not expect in a narrow fabric.
+
+  The same figures are in zaria-fabric-choice.liquid, which prices the cloth on the
   product page. A change to one belongs in both.
 
   The cart counts half metres, not metres, so a 3.5 m band is seven units and comes out at
@@ -46,7 +50,10 @@
   finger on the plus builds a cart of tens of thousands of dirhams.
 {%- endcomment -%}
 {%- assign zdf_pc_max = 10 -%}
-{%- assign zdf_bands = '53:3,55.5:3.5,63:4,66:4.5' | split: ',' -%}
+{%- assign zdf_wide = wide | default: 0 | plus: 0 -%}
+{%- assign zdf_bands = '53:3,55.5:3.5,63:4,66:4.5' -%}
+{%- if zdf_wide > 0 and zdf_wide <= 44 -%}{%- assign zdf_bands = '53:4,55.5:4.5,63:5.5,66:6' -%}{%- else -%}{%- assign zdf_wide = 0 -%}{%- endif -%}
+{%- assign zdf_bands = zdf_bands | split: ',' -%}
 {%- assign zdf_band_first = zdf_bands | first | split: ':' -%}
 {%- assign zdf_need_min = zdf_band_first[1] | plus: 0 | ceil -%}
 {%- comment -%}
@@ -277,6 +284,7 @@
           data-zdf-fabric-price="{{ zdf_variant.price | times: 2 }}"
           data-zdf-stock="{{ zdf_stock }}"
           data-zdf-bands="{{ zdf_bands | join: ',' }}"
+          data-zdf-wide="{{ zdf_wide }}"
           data-zdf-money="{{ 123456789 | money }}">
       <input type="hidden" name="id" value="{{ zdf_variant.id }}">
       <input type="hidden" name="quantity" value="{{ zdf_need_min | times: 2 }}" data-zdf-qty>
@@ -444,6 +452,7 @@
   var BANDS = (form.getAttribute('data-zdf-bands') || '53:3,55.5:3.5,63:4,66:4.5').split(',').map(function (b) {
     var p = b.split(':'); return { to: parseFloat(p[0]), m: parseFloat(p[1]) };
   });
+  var WIDE = parseInt(form.getAttribute('data-zdf-wide'), 10) || 0;   // set on a narrow fabric only
   var PER = 0;                      // metres one piece is cut from, from the length table
   var PIECES = 1;
   function tidy(n) { return String(Math.round(n * 100) / 100); }
@@ -531,6 +540,9 @@
       var says = [];
       if (!PER) {
         says.push('The fabric is cut to the length of the piece, so it is priced once you set the length in the measurements below.');
+      }
+      if (PER && WIDE) {
+        says.push('This fabric is ' + WIDE + ' inches wide, narrower than most, so each piece needs more metres of it.');
       }
       if (PER && m !== wanted()) {
         says.push('Fabric is cut in half metres, so ' + tidy(wanted()) + ' m is cut as <b>' + tidy(m) + ' m</b>.');

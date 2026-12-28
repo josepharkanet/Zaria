@@ -158,6 +158,8 @@
   .zfc__sum .zfc__tot span:last-child{font-size:15px}
   .zfc__warn{font-size:12.5px;color:var(--wine,#7a1f34);margin:10px 0 0}
   .zfc__warn[hidden]{display:none}
+  .zfc__wide{margin:10px 0 0;font-size:13px;line-height:1.6;color:#4a4a4a}
+  .zfc__wide[hidden]{display:none}
 </style>
 
 {%- comment -%}
@@ -177,6 +179,11 @@
   more than the house figure. The client has their own size-range table and it goes here once
   they send it; nothing else has to change.
 
+  A fabric 44 inches wide or less needs more of it (client, 2026-12-28): 4 m where the table
+  says 3, 4.5 where it says 3.5, 5.5 where it says 4. They do not expect a piece above 63 in
+  in a narrow fabric; if one is asked for it goes on by the same half metre, to 6. The list
+  marks those fabrics with `w`, their width, and zaria-design-form carries the same figures.
+
   Worked out here, above the tag. A Liquid comment placed between two attributes inside the
   opening div reads to Shopify's theme check as the end of the element, and it answered with
   "Attempting to close HtmlElement 'p' before HtmlElement 'div' was closed" forty lines later.
@@ -187,6 +194,7 @@
      data-zfc-design="{{ product.price }}"
      data-zfc-title="{{ product.title | escape }}"
      data-zfc-bands="{{ zfc_bands }}"
+     data-zfc-narrow="3:4,3.5:4.5,4:5.5"
      data-zfc-need="{{ product.metafields.custom.fabric_required.value | default: 3 }}"
      data-zfc-money="{{ 123456789 | money }}"
      data-zfc-root="{{ routes.root_url }}">
@@ -272,6 +280,7 @@
     <div data-zsa-sumrow hidden><span data-zsa-sumlab>Matching sheila</span><span data-zsa-sumv></span></div>
     <div class="zfc__tot"><span>Total</span><span data-zfc-sum-t></span></div>
   </div>
+  <p class="zfc__wide" data-zfc-wide hidden></p>
   <p class="zfc__warn" data-zfc-warn hidden>Please choose the fabric this piece is cut from.</p>
 
   <input type="hidden" name="properties[Fabric]" value="" data-zfc-name>
@@ -306,10 +315,10 @@
      this many". The second overwrites the text, so the first has to be able to put it back. */
   var WARN_ASK = warn ? warn.textContent : '';
   function warnSay(text) { if (!warn) return; warn.textContent = text || WARN_ASK; warn.hidden = false; }
-  function warnClear() { if (!warn) return; warn.hidden = true; warn.textContent = WARN_ASK; shortAt = null; shortName = ''; }
+  function warnClear() { if (!warn) return; warn.hidden = true; warn.textContent = WARN_ASK; shortAt = null; shortName = ''; shortF = null; }
   function warnShort() {
     warnSay('Out of stock for this order. ' + shortName.replace(/[\s,]+$/, '') + ' has ' + tidy(shortAt) + ' m and ' +
-      (pieces() > 1 ? 'these pieces need ' : 'this piece needs ') + tidy(needed()) + ' m. Please choose another fabric.');
+      (pieces() > 1 ? 'these pieces need ' : 'this piece needs ') + tidy(needed(shortF)) + ' m. Please choose another fabric.');
   }
   /* How much the cloth we had to let go could have supplied. While the order still asks for
      more than that, the complaint is true and stands; the moment it asks for that much or
@@ -317,7 +326,7 @@
      one step of the stepper runs restock twice - once on the quantity box's own change event,
      once from setPieces - and by the second run `chosen` is already null, so anything keyed on
      "is a cloth chosen" would wipe the warning it had just put up. */
-  var shortAt = null, shortName = '';
+  var shortAt = null, shortName = '', shortF = null;
   var nameF = root.querySelector('[data-zfc-name]');
   var handleF = root.querySelector('[data-zfc-handle]');
   var DESIGN = parseInt(root.getAttribute('data-zfc-design'), 10) || 0;
@@ -346,6 +355,14 @@
   var NEED = FALLBACK;                                  // metres one piece is cut from
   var MIN = Math.ceil(NEED / 0.5) * 0.5;
   var needSay = root.querySelector('[data-zfc-need-say]');
+
+  // What one piece takes in this fabric: the table, or the longer cut when it is a narrow one.
+  var NARROW = {};
+  (root.getAttribute('data-zfc-narrow') || '').split(',').forEach(function (b) {
+    var p = b.split(':'); if (p[1]) NARROW[parseFloat(p[0])] = parseFloat(p[1]);
+  });
+  function per(f) { return f && f.w ? (NARROW[MIN] || MIN + 1.5) : MIN; }
+  var wideSay = root.querySelector('[data-zfc-wide]');
 
   function tidy(n) { return String(Math.round(n * 100) / 100); }
   /* The length is asked under two different names, and this read only ever knew one of them.
@@ -486,7 +503,7 @@
     // Only a cloth actually picked in the room changes it, and then only the cloth half: the
     // one the piece is photographed in drops out and the chosen one takes its place.
     if (amountEl) {
-      if (on && chosen) amountEl.textContent = money(DESIGN + chosen.p * MIN);
+      if (on && chosen) amountEl.textContent = money(DESIGN + chosen.p * per(chosen));
       // Made to order with no cloth picked yet is the design and tailoring and nothing else. It used
       // to fall through to the listed figure, which is the piece as photographed - a price
       // for something this customer is not being offered. Worst of all through the
@@ -500,8 +517,8 @@
     if (!taxP) return;
     // "Design & tailoring", not "Making": the summary at the foot of this room has always
     // called it that, and the client asked for one wording everywhere.
-    if (on && chosen) taxP.textContent = 'Design & tailoring ' + money(DESIGN) + ' plus ' + tidy(MIN) +
-      ' m of fabric ' + money(chosen.p * MIN);
+    if (on && chosen) taxP.textContent = 'Design & tailoring ' + money(DESIGN) + ' plus ' + tidy(per(chosen)) +
+      ' m of fabric ' + money(chosen.p * per(chosen));
     else if (on) taxP.textContent = 'The fabric you choose is added to this';
     else if (!on && TOTAL) taxP.textContent = 'A standard size, in the fabric photographed \u00b7 price per piece';
     else if (!on) taxP.textContent = 'Ready to wear in our standard size \u00b7 price per piece';
@@ -522,7 +539,7 @@
   }
 
   function retotal() {
-    var m = MIN * pieces();
+    var one = per(chosen), m = one * pieces();
     /* Every row says how it was arrived at once there is more than one piece, the way the
        sheila row always has (client, 2026-11-18): a count, a times sign and the figure for
        one. The right-hand column stays the total for the row. */
@@ -536,7 +553,7 @@
     if (lenCell) {
       var inch = lengthInches();
       lenCell.textContent = inch
-        ? inch + ' in (' + Math.round(inch * 2.54) + ' cm) \u00b7 ' + tidy(MIN) + ' m'
+        ? inch + ' in (' + Math.round(inch * 2.54) + ' cm) \u00b7 ' + tidy(one) + ' m'
         : 'In the measurements below';
     }
     if (pcN && pcN.value !== String(pieces())) pcN.value = pieces();
@@ -544,9 +561,13 @@
     if (pcDown) pcDown.disabled = pieces() <= 1;
 
     if (needSay) {
-      needSay.textContent = tidy(NEED) + ' m' +
-        (MIN !== NEED ? ', cut as ' + tidy(MIN) + ' m' : '') +
-        (pieces() > 1 ? ' each, ' + tidy(needed()) + ' m in all' : '');
+      needSay.textContent = tidy(one) + ' m' +
+        (pieces() > 1 ? ' each, ' + tidy(m) + ' m in all' : '');
+    }
+    if (wideSay) {
+      wideSay.hidden = !(fabricOn() && chosen && chosen.w);
+      wideSay.textContent = wideSay.hidden ? '' : 'This fabric is ' + chosen.w +
+        ' inches wide, narrower than most, so each piece needs more metres of it.';
     }
     /* The piece as photographed is a real price on the ready-to-wear side and no price at all
        on this one: made to order will not be added to the cart without a fabric chosen, so the
@@ -557,7 +578,7 @@
        price"). It is the same rule in both places now. */
     var inc = fabricOn() ? 0 : INCLUDED;
     root.querySelector('[data-zfc-sum-fl]').innerHTML =
-      chosen ? ('Fabric &middot; ' + (pieces() > 1 ? pieces() + ' &times; ' + tidy(MIN) + ' m' : m + ' m')
+      chosen ? ('Fabric &middot; ' + (pieces() > 1 ? pieces() + ' &times; ' + tidy(one) + ' m' : m + ' m')
                 + ' &times; ' + money(chosen.p))
              : (inc ? ('Fabric &middot; as photographed' + (times ? times + money(inc) : ''))
                     : 'Fabric');
@@ -642,7 +663,7 @@
 
   function restock() {
     ALL = inStock();
-    if (chosen && chosen.q !== null && chosen.q < needed()) {
+    if (chosen && chosen.q !== null && chosen.q < needed(chosen)) {
       var gone = chosen;
       chosen = null;
       if (nameF) nameF.value = '';
@@ -650,9 +671,9 @@
       grid.querySelectorAll('.is-on').forEach(function (x) { x.classList.remove('is-on'); });
       saySheilas();
       sayChosen();
-      shortAt = gone.q; shortName = gone.t;
+      shortAt = gone.q; shortName = gone.t; shortF = gone;
       warnShort();
-    } else if (shortAt !== null && needed() > shortAt) {
+    } else if (shortAt !== null && needed(shortF) > shortAt) {
       /* Still short, but of a different figure now: say the one that is true this moment. */
       warnShort();
     } else if (shortAt !== null) {
@@ -726,7 +747,7 @@
     // there is not enough left for a SECOND piece. "Only 3.5 m left" read as a warning on a
     // roll that covers the order twice over, and the client asked why a 3.5 m bolt was being
     // flagged before any length had been chosen (2026-11-20). It says what it means now.
-    if (f.q !== null && f.q < needed() + MIN) {
+    if (f.q !== null && f.q < needed(f) + per(f)) {
       var badge = document.createElement('s');
       badge.className = 'is-low';
       badge.textContent = 'Last of this roll \u00b7 ' + tidy(f.q) + ' m';
@@ -767,10 +788,9 @@
   // the length of the piece times how many are being made, so raising the count narrows the
   // room: a bolt that could cut one cannot always cut three. A bolt that has never been
   // counted is offered, since most of the cloth carries no count yet.
-  function needed() { return MIN * pieces(); }
+  function needed(f) { return per(f) * pieces(); }
   function inStock() {
-    var want = needed();
-    return ROWS.filter(function (f) { return f.q === null || f.q >= want; });
+    return ROWS.filter(function (f) { return f.q === null || f.q >= needed(f); });
   }
 
   // The length of the piece decides the cloth, so a change to it re-reads the bolt list: a
@@ -909,7 +929,7 @@
         var m = /^properties\[(.+)\]$/.exec(k);
         if (m && String(v).trim() !== '') props[m[1]] = v;
       });
-      var n = pieces(), metres = MIN * n;
+      var n = pieces(), metres = per(chosen) * n;
       props['Fabric cut'] = tidy(metres) + ' m';
       var id = form.querySelector('[name="id"]');
       // The mark goes first on the cloth line, because that is the line someone reads when

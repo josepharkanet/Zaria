@@ -232,7 +232,7 @@
           "type": "question",
           "settings": {
             "question": "Do you deliver outside the UAE?",
-            "answer": "<p>Our online checkout takes UAE addresses only at the moment. If you live in another country, please message us on WhatsApp before you order and our team will tell you what is possible.</p>"
+            "answer": "<p>Not at the moment. We deliver within the United Arab Emirates only, and our checkout takes UAE addresses only.</p>"
           }
         },
         "q6_4": {

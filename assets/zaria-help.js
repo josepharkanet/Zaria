@@ -135,7 +135,7 @@
     [/\b(open|opening|closed?|hours|timings?|friday|sunday|weekend)\b/i, /opening hours/i],
     [/\b(visit|showroom|store|shop in person|branch(es)?|boutique|see (it|them|the fabrics?) in person)\b/i, /can i visit/i],
     [/\b(hiring|jobs?|vacanc(y|ies)|careers?|work (with|for) you)\b/i, /hiring/i],
-    [/\bbrands?\b|\b(which|what|other) designers?\b|\b(what|who) is freya\b|\b(thera|habka|after nine)\b/i, /which brands/i],
+    [/\bbrands?\b|\b(which|what|other) designers?\b|\b(what|who) is freya\b|\b(thera|habka|hbka|after ?nine)\b|th\u00e8ra/i, /which brands/i],
     [/^(?!.*\bdeliver).*\b(company|licen[cs]e|legal|registered|trade licen[cs]e)\b/i, /which company/i],
     [/\b(who (is|are) (zaria|you)|about (zaria|you)|what is zaria)\b/i, /who is zaria/i],
     [/\bwhat (do|can) (you|i) (sell|buy|offer|have)\b/i, /what do you sell/i],

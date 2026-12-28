@@ -952,7 +952,18 @@
             {%- if zq_left == 0 -%}Out of stock. Everything we have {{ zq_of }} is already in your cart.{%- endif -%}
           </p>
         {%- endif -%}
-        {%- if is_fabric -%}<p class="zpdp__qhint">Sold by the metre and cut in half metres{% if zq_left < 0 or zq_left >= 5 %}, so 1.5 m or 2.5 m is no trouble{% endif %}.{% if zq_left < 0 or zq_left >= 6 %} Design a piece from it and the length it needs is set for you.{% endif %}</p>{%- endif -%}
+        {%- comment -%}
+          The least any piece is cut from, in half metres: 3 m, or 4 m in a fabric 44 inches
+          wide or less (the first figure of zdf_bands in zaria-design-form). The width is only
+          written in the description, as "44 Inch wide".
+        {%- endcomment -%}
+        {%- assign zq_wide = 0 -%}
+        {%- if is_fabric and product.description contains ' Inch wide' -%}
+          {%- assign zq_wide = product.description | split: ' Inch wide' | first | split: ' ' | last | plus: 0 -%}
+        {%- endif -%}
+        {%- assign zq_least = 6 -%}
+        {%- if zq_wide > 0 and zq_wide <= 44 -%}{%- assign zq_least = 8 -%}{%- endif -%}
+        {%- if is_fabric -%}<p class="zpdp__qhint">Sold by the metre and cut in half metres{% if zq_left < 0 or zq_left >= 5 %}, so 1.5 m or 2.5 m is no trouble{% endif %}.{% if zq_left < 0 or zq_left >= zq_least %} Design a piece from it and the length it needs is set for you.{% endif %}</p>{%- endif -%}
       {%- endform -%}
 
       {%- comment -%}
@@ -963,12 +974,12 @@
       {%- endif -%}
 
       {%- comment -%}
-        No brief on a fabric shorter than the least any piece is cut from, 3 m or six half
-        metres (the first of zdf_bands in zaria-design-form): it could never be ordered.
+        No brief on a fabric shorter than the least any piece is cut from (zq_least, above):
+        it could never be ordered.
       {%- endcomment -%}
       {%- assign zq_short = false -%}
-      {%- if is_fabric and zq_left >= 0 and zq_left < 6 -%}{%- assign zq_short = true -%}{%- endif -%}
-      {%- unless is_fragrance or is_garment or is_accessory or por or is_restock or is_test or zq_short -%}{% render 'zaria-design-form', product: product, variant: fv, inline: true %}{%- endunless -%}
+      {%- if is_fabric and zq_left >= 0 and zq_left < zq_least -%}{%- assign zq_short = true -%}{%- endif -%}
+      {%- unless is_fragrance or is_garment or is_accessory or por or is_restock or is_test or zq_short -%}{% render 'zaria-design-form', product: product, variant: fv, inline: true, wide: zq_wide %}{%- endunless -%}
       {%- unless is_fragrance or is_garment or is_accessory or is_test -%}<div class="zpdp__sizechart">{% render 'zaria-size-chart' %}</div>{%- endunless -%}
 
       <div class="zpdp__acc" style="margin-top:28px">
@@ -1017,7 +1028,7 @@
           {%- comment -%}
             The time is read once at the top as zpdp_eta.
           {%- endcomment -%}
-          <div class="zpdp__acc-body">{% if zpdp_eta != blank %}Ready in {{ zpdp_eta }}. {% endif %}Complimentary UAE delivery on every order. Worldwide shipping calculated at checkout.</div>
+          <div class="zpdp__acc-body">{% if zpdp_eta != blank %}Ready in {{ zpdp_eta }}. {% endif %}Complimentary delivery on every order, within the UAE only.</div>
         </details>
       </div>
     </div>
