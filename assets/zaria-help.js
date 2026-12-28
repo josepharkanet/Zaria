@@ -1,7 +1,8 @@
 /* Zaria: the help assistant behind snippets/zaria-help.liquid.
-   It answers from the FAQ page only. The page already prints its questions and answers as data for
-   Google; this reads the same data, so there is one copy of every answer. A question it cannot match
-   goes to WhatsApp with the customer's own words. Nothing the customer types is stored or sent
+   It answers from three places: the knowledge base (templates/page.knowledge.json, edited in the theme
+   editor), what the shop itself says today (snippets/zaria-knowledge-live.liquid) and the FAQ page.
+   Those pages print their questions and answers as data; this reads the same data, so there is one
+   copy of every answer. A question it cannot match goes to WhatsApp with the customer's own words. Nothing the customer types is stored or sent
    anywhere until they press the WhatsApp button themselves. */
 (function (root) {
   'use strict';
@@ -89,9 +90,49 @@
   /* Questions about one order, one piece or money off: only the team can answer these. */
   var TEAM = /\b(track|tracking|where('?s| is) my|not (received|arrived)|late|wrong (item|piece|colou?r)|damaged|faulty|complain\w*|human|agent|person|someone|whats ?app|discounts?|coupons?|promo codes?|voucher|cash|cod|tabby|tamara|instal+ments?|apple pay|google pay|cards?|wholesale|bulk|vat|invoice|showroom|visit|samples?|swatch\w*|width|wide|(price|cost) of (this|it|the)|how much (is|for) (this|it)|genuine|authentic|original|real|pure)\b/i;
 
+  /* These go to the team even when a word in them matches an answer. */
+  var FIRST = /\bgift\b|\bwhere('?s| is) my\b|\bnot (received|arrived)\b|\b(genuine|authentic|pure|real)\b(?!.*\bcolou?r)|\b(wholesale|bulk)\b/i;
+
   /* The questions people ask most, each pointed at the FAQ entry that answers it. The answer is still
      the page's own; if that entry is ever taken off the page the match falls through to the words. */
   var KNOWN = [
+    /* Knowledge base */
+    [/\b(how|where)\b.*\b(use|apply|enter|put|add|redeem)\b.*\b(code|coupon|promo|voucher)|\b(code|coupon|voucher)\b.*\b(not work\w*|doesn'?t work|refused|invalid|where|how)\b/i, /use a discount code/i],
+    [/\b(two|2|both|multiple|combine|several)\b.*\b(codes?|coupons?|discounts?)|\b(codes?|coupons?|discounts?)\b.*\b(together|combine\w*)/i, /two codes/i],
+    [/\b(offers?|sales?|discounts?|coupons?|promos?|promotions?|codes?|vouchers?|deals?)\b/i, /what offers/i],
+    [/\b(cash|cod|instal+ments?|tabby|tamara|pay later|pay on delivery)\b/i, /cash on delivery/i],
+    [/\b(safe|secure|trust|scam|fake (site|website|shop))\b/i, /safe to pay/i],
+    [/\b(how (can|do|to)( i| we)? pay|payment (methods?|options?)|pay (by|with)|cards?|visa|master ?card|amex|american express|apple pay|google pay|samsung pay)\b/i, /how can i pay/i],
+    [/\b(damaged|faulty|defect\w*|torn|stain\w*|broken|wrong (item|piece|colou?r|fabric|order)|not what i ordered)\b/i, /damaged or wrong/i],
+    [/\b(track|tracking)\b/i, /track my order/i],
+    [/\b(when|how long)\b.*\brefund|\brefund\b.*\b(when|long|days|bank)/i, /get my refund/i],
+    [/\bwho pays\b|\b(charge|cost|fee|pay)\w*\b.*\bexchange|\bexchange\b.*\b(charge|cost|fee|free)/i, /delivery on an exchange/i],
+    [/\bexchang\w*\b.*\bfabrics?\b|\bfabrics?\b.*\bexchang/i, /exchange a fabric/i],
+    [/\b(outside|international\w*|abroad|overseas|worldwide|saudi|ksa|kuwait|qatar|oman|bahrain|gcc|india|uk|usa|europe|pakistan|other countr(y|ies)|another country)\b/i, /outside the uae/i],
+    [/\b(how (do|can|to)( i| we)? (order|buy|purchase|place)|place an order|order online)\b(?!.*\b(jalabiya|made|custom|secret))/i, /place an order/i],
+    [/\b(wide|width|widths)\b/i, /how wide/i],
+    [/\b(shortest|minimum|smallest|least|half a? ?met(er|re))\b/i, /shortest length/i],
+    [/\b(kids?|child(ren)?s?|bab(y|ies)|girls?|daughters?|sons?)\b/i, /kids fabric/i],
+    [/\b(best|which|what|good|right|suitable|recommend\w*)\b.*\b(fabrics?|materials?)\b.*\b(for|abaya|summer|winter|hot|wedding|eid|ramadan)\b/i, /best for an abaya/i],
+    [/\b(which|what|types?|kinds?)\b.*\b(fabrics?|materials?)\b(?!.*\b(need|metre|meter))/i, /which fabrics do you have/i],
+    [/\bfabrics?\b.*\b(come from|made in|origin|from where|imported)|\b(where)\b.*\bfabrics?\b.*\bfrom\b|\b(italian|japanese|turkish)\b/i, /fabrics come from/i],
+    [/\b(colou?rs?|shade)\b.*\b(match|same|exact\w*|photo|picture|screen|differ\w*|real)|\blook (the same|like the (photo|picture))/i, /colour match/i],
+    [/\b(out of stock|sold out|restock\w*|back in stock|available again)\b/i, /out of stock mean/i],
+    [/\b(order|buy|make)\b.*\b(made[ -]to[ -]order|secret garden)\b/i, /order a made-to-order/i],
+    [/\bsecret garden\b/i, /secret garden collection/i],
+    [/^(?!.*\b(fit|size|return|exchange|deliver\w*|long|when)\b).*(\bready[ -]?(to[ -]?wear|made)\b|\brtw\b)/i, /ready-to-wear\?/i],
+    [/\bsize (chart|guide)\b|\bmeasurement chart\b/i, /size chart/i],
+    [/\b(sheilas?|shaylas?|hijabs?|scarf|scarves)\b/i, /sheilas/i],
+    [/\b(open|opening|closed?|hours|timings?|friday|sunday|weekend)\b/i, /opening hours/i],
+    [/\b(visit|showroom|store|shop in person|branch(es)?|boutique|see (it|them|the fabrics?) in person)\b/i, /can i visit/i],
+    [/\b(hiring|jobs?|vacanc(y|ies)|careers?|work (with|for) you)\b/i, /hiring/i],
+    [/\bbrands?\b|\b(which|what|other) designers?\b|\b(what|who) is freya\b|\b(thera|habka|after nine)\b/i, /which brands/i],
+    [/\b(company|licen[cs]e|legal|registered|trade licen[cs]e)\b/i, /which company/i],
+    [/\b(who (is|are) (zaria|you)|about (zaria|you)|what is zaria)\b/i, /who is zaria/i],
+    [/\bwhat (do|can) (you|i) (sell|buy|offer|have)\b/i, /what do you sell/i],
+    [/\b(wishlist|wish list|favou?rites?|save (it|this|pieces?|items?))\b/i, /save pieces/i],
+    [/\b(contact|e-?mail|phone|whatsapp number|call you|reach you)\b/i, /phone and whatsapp/i],
+    /* FAQ page */
     [/\b(cancel|change|amend|edit)\b.*\border\b|\border\b.*\b(cancel|change|amend)/i, /cancel/i],
     [/\b(how long|when (will|do|can)|delivery time|how (many|soon|fast)\b.*\b(days?|deliver\w*|arrive)|how (soon|fast|quick\w*)|same day|next day|urgent)/i, /how long/i],
     [/\b(free|cost|fees?|charges?|how much)\b.*\b(deliver\w*|shipping)|\b(deliver\w*|shipping)\b.*\b(free|cost|fees?|charges?|price)/i, /how much is delivery/i],
@@ -113,8 +154,11 @@
   ];
 
   function decide(question, faq) {
+    /* "Do you offer cash on delivery" is not a question about offers. */
+    question = String(question).replace(/\byou offer\b/gi, 'you have');
     var places = PLACES.filter(function (p) { return p[0].test(question); })
       .filter(function (p, i, all) { return p[1] !== 'All Fabrics' || all.length === 1; }).slice(0, 2);
+    if (FIRST.test(question)) return { kind: 'team', places: [] };
     for (var i = 0; i < KNOWN.length; i++) {
       if (!KNOWN[i][0].test(question)) continue;
       var f = faq.filter(function (x) { return KNOWN[i][1].test(x.q); })[0];
@@ -141,21 +185,40 @@
   var faq = null, loading = null, started = false;
 
   function plain(html) {
-    var d = new DOMParser().parseFromString(String(html || ''), 'text/html');
+    var d = new DOMParser().parseFromString(String(html || '').replace(/<\/(p|li|h\d)>|<br\s*\/?>/gi, '$& '), 'text/html');
     return (d.body.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+  /* A link inside an answer becomes a button under it. Only pages of this shop. */
+  function linksIn(html) {
+    var d = new DOMParser().parseFromString(String(html || ''), 'text/html');
+    return [].slice.call(d.querySelectorAll('a[href^="/"]')).slice(0, 2).map(function (a) {
+      var t = a.textContent.trim();
+      return { label: t.charAt(0).toUpperCase() + t.slice(1), href: base + a.getAttribute('href').replace(/^\/+/, '') };
+    });
+  }
+  function entry(q, a) { return { q: plain(q), a: plain(a), links: linksIn(a) }; }
+  /* One page's questions. A page that cannot be read gives none, and the others still answer. */
+  function read(page) {
+    return fetch(base + page).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (html) {
+      var out = [], doc = new DOMParser().parseFromString(html, 'text/html');
+      doc.querySelectorAll('script[data-zaria-live]').forEach(function (s) {
+        try { JSON.parse(s.textContent).forEach(function (e) { out.push(entry(e.q, e.a)); }); } catch (e) { /* left out */ }
+      });
+      doc.querySelectorAll('script[type="application/ld+json"]').forEach(function (s) {
+        try {
+          var j = JSON.parse(s.textContent);
+          if (j['@type'] === 'FAQPage') (j.mainEntity || []).forEach(function (m) { out.push(entry(m.name, m.acceptedAnswer && m.acceptedAnswer.text)); });
+        } catch (e) { /* another page's data, not ours */ }
+      });
+      return out;
+    }).catch(function () { return []; });
   }
   function loadFaq() {
     if (faq) return Promise.resolve(faq);
     if (loading) return loading;
-    loading = fetch(base + 'pages/faq').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (html) {
-      var out = [];
-      new DOMParser().parseFromString(html, 'text/html').querySelectorAll('script[type="application/ld+json"]').forEach(function (s) {
-        try {
-          var j = JSON.parse(s.textContent);
-          if (j['@type'] !== 'FAQPage') return;
-          (j.mainEntity || []).forEach(function (m) { out.push({ q: plain(m.name), a: plain(m.acceptedAnswer && m.acceptedAnswer.text) }); });
-        } catch (e) { /* another page's data, not ours */ }
-      });
+    loading = Promise.all(['pages/faq?view=knowledge', 'pages/faq'].map(read)).then(function (pages) {
+      var out = [], seen = {};
+      pages[0].concat(pages[1]).forEach(function (e) { if (e.q && e.a && !seen[e.q]) { seen[e.q] = 1; out.push(e); } });
       if (!out.length) throw new Error('no questions');
       faq = out; return out;
     }).catch(function () { loading = null; return []; });
@@ -200,7 +263,8 @@
       var links = d.places.map(function (p) { return { label: 'See ' + p[1], href: base + p[2] }; });
       if (d.kind === 'answer') {
         say(d.faq.a);
-        if (/returns and exchanges policy/i.test(d.faq.a)) links.push({ label: 'Read the policy', href: base + 'policies/refund-policy' });
+        (d.faq.links || []).forEach(function (l) { links.push(l); });
+        if (!links.length && /returns and exchanges policy/i.test(d.faq.a)) links.push({ label: 'Read the policy', href: base + 'policies/refund-policy' });
         if (/design your look page/i.test(d.faq.a)) links.push({ label: 'Design Your Look', href: base + 'pages/design-your-look' });
         links.push({ label: 'Not your question? Ask us', wa: true, href: whatsapp(question).href });
       } else if (d.kind === 'browse') {
@@ -226,6 +290,7 @@
     started = true;
     say('Hello, and welcome to Zaria. Choose a question or type your own.');
     chips([
+      { label: 'What offers do you have now?' },
       { label: 'How long will my order take?' },
       { label: 'How is fabric sold and priced?' },
       { label: 'How do I choose my size?' },
