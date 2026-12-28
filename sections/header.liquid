@@ -243,6 +243,9 @@
   #shopify-section-{{ section.id }} .header__utility-nav a,
   #shopify-section-{{ section.id }} .header__lang-toggle .lang-toggle { color: #1a1a1a !important; }
   #shopify-section-{{ section.id }} .header__nav-icon { color: #1a1a1a; }
+  /* Zaria: WhatsApp in its own green, still an outline (client, 2026-12-28). It is the only WhatsApp
+     button on the page now, so it has to be seen: a slightly heavier line, as green is paler than ink. */
+  #shopify-section-{{ section.id }} .header__whatsapp-link .header__nav-icon { color: #25d366; }
   #shopify-section-{{ section.id }} .header__logo-image--transparent { display: none !important; }
   #shopify-section-{{ section.id }} .header__logo-image--zaria-color { width: auto; max-height: 48px; }
   /* white mega panel: dark ink text, wine hover */
@@ -670,7 +673,7 @@
           <li class="header__whatsapp-link">
             <a href="https://wa.me/{{ zar_wa }}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
               <span class="sr-only">Chat with us on WhatsApp</span>
-              {%- render 'icon' with 'whatsapp-line', class: 'header__nav-icon' -%}
+              {%- render 'icon' with 'whatsapp-line', class: 'header__nav-icon', stroke_width: 1.8 -%}
             </a>
           </li>
         {%- endif -%}
