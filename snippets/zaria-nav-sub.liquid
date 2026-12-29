@@ -18,6 +18,13 @@
     {%- endfor -%}
   {%- when 'categories' -%}
     <a href="{{ routes.root_url }}collections/all-fabrics">Fabrics</a>
+    {%- assign zs_groups = 'daily-fabric ~ Daily || couture-fabric ~ Couture || plain-fabric ~ Plain' | split: '||' -%}
+    {%- for zs_g in zs_groups -%}
+      {%- assign zs_gc = zs_g | split: '~' -%}
+      {%- assign zs_gh = zs_gc[0] | strip -%}
+      {%- assign zs_gn = collections[zs_gh].all_products_count | default: 0 -%}
+      {%- if zs_gn > 0 -%}<a class="zar-subsub" href="{{ routes.root_url }}collections/{{ zs_gh }}">{{ zs_gc[1] | strip }}</a>{%- endif -%}
+    {%- endfor -%}
     {%- if zs_kids > 0 -%}<a href="{{ routes.root_url }}collections/kids-fabric">Kids Fabric</a>{%- endif -%}
     <a href="{{ routes.root_url }}collections/abayas">Abaya</a>
     <a href="{{ routes.root_url }}collections/jalabiya">Jalabiya</a>

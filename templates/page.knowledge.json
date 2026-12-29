@@ -88,7 +88,7 @@
           "type": "question",
           "settings": {
             "question": "Which fabrics do you have?",
-            "answer": "<p>Silk and silk blends, Tencel silk jacquard, cotton, chiffon, velvet, linen blends, crepe, organza, embellished fabrics, tulle and hand-painted pieces. See them all in <a href=\"/collections/all-fabrics\">All Fabrics</a>.</p>"
+            "answer": "<p>Silk and silk blends, Tencel silk jacquard, cotton, chiffon, velvet, linen blends, crepe, organza, embellished fabrics, tulle and hand-painted pieces. They are grouped as <a href=\"/collections/daily-fabric\">Daily</a>, <a href=\"/collections/couture-fabric\">Couture</a> and <a href=\"/collections/plain-fabric\">Plain</a>, or see them all in <a href=\"/collections/all-fabrics\">All Fabrics</a>.</p>"
           }
         },
         "q3_2": {

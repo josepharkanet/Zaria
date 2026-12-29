@@ -2,19 +2,44 @@
   Zaria: the fabric collections, linked from the top of All Fabrics. Nothing on the shop linked to
   them, so neither a shopper nor Google could reach them (SEO plan, 2026-12-26). One quiet line that
   wraps on a wide screen and slides sideways on a phone. handle ~ label, separated by ||.
+
+  The three groups, Daily, Couture and Plain, stand on a line of their own above the types (client
+  meeting, 2026-12-29). Both lines are on the group pages as well, with the page you are on
+  underlined, so a shopper can step from one group to the next. A group with nothing on the shop
+  is left out, and with no groups at all the line goes too.
 {%- enddoc -%}
+{%- assign zfl_groups = 'daily-fabric ~ Daily || couture-fabric ~ Couture || plain-fabric ~ Plain' -%}
 {%- assign zfl_rows = 'silk ~ Silk || silk-blends ~ Silk Blends || tencel-silk-jacquard ~ Tencel Silk Jacquard || cotton ~ Cotton || chiffon ~ Chiffon || velvet ~ Velvet || linen-blends ~ Linen Blends || embellished ~ Embellished || tulle-3d-work ~ Tulle & 3D Work || hand-painted ~ Hand-Painted || kids-fabric ~ Kids Fabric' | split: '||' -%}
 <style>
   .zfl { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; margin: 0; padding: 18px 0 0; list-style: none; }
-  .zfl a { font-family: var(--heading-font-family, 'Jost'), 'Jost', sans-serif; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #111; text-decoration: none; white-space: nowrap; padding: 6px 0; border-bottom: 1px solid transparent; transition: border-color .2s ease; }
-  .zfl a:hover, .zfl a:focus-visible { border-bottom-color: #111; }
+  .zfl a { font-family: var(--heading-font-family, 'Jost'), 'Jost', sans-serif; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #111; text-decoration: none; white-space: nowrap; padding: 6px 0; position: relative; display: inline-block; }
+  /* theme.css draws the line under a link in a nav and opens it on hover; here it stays open under the page you are on. */
+  .zfl a[aria-current]::after { width: calc(100% - .14em); bottom: 2px; }
+  .zfl--groups { gap: 8px 40px; }
+  .zfl--groups a { font-size: 14px; }
+  .zfl--groups + .zfl { padding-top: 8px; }
   @media (max-width: 699px) {
     .zfl { flex-wrap: nowrap; justify-content: flex-start; gap: 22px; padding-top: 10px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--container-gutter, 20px)); padding-inline: var(--container-gutter, 20px); }
     .zfl::-webkit-scrollbar { display: none; }
     .zfl a { font-size: 11px; padding: 10px 0; }
+    .zfl--groups { justify-content: center; gap: 34px; }
+    .zfl--groups a { font-size: 13px; }
+    .zfl--groups + .zfl { padding-top: 0; }
   }
 </style>
 <nav aria-label="Fabric types">
+  {%- capture zfl_group_links -%}
+    {%- assign zfl_group_rows = zfl_groups | split: '||' -%}
+    {%- for zfl_row in zfl_group_rows -%}
+      {%- assign zfl_f = zfl_row | split: '~' -%}
+      {%- assign zfl_h = zfl_f[0] | strip -%}
+      {%- assign zfl_n = collections[zfl_h].all_products_count | default: 0 -%}
+      {%- if zfl_n > 0 -%}
+        <li><a href="{{ routes.root_url }}collections/{{ zfl_h }}"{% if collection.handle == zfl_h %} aria-current="page"{% endif %}>{{ zfl_f[1] | strip | escape }}</a></li>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if zfl_group_links != blank -%}<ul class="zfl zfl--groups" role="list">{{ zfl_group_links }}</ul>{%- endif -%}
   <ul class="zfl" role="list">
     {%- for zfl_row in zfl_rows -%}
       {%- assign zfl_f = zfl_row | split: '~' -%}

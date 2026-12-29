@@ -80,6 +80,9 @@
 
   var PLACES = [
     [/\bkids?\b|\bchild(ren)?s?\b|\bgirls?\b|\bbab(y|ies)\b|\bdaughters?\b|\bsons?\b/i, 'Kids Fabric', 'collections/kids-fabric'],
+    [/^(?!.*\b(abaya|jalabi|kaftan|sheila|shayla|scar(f|ves)))(?=.*\b(plain|solid colou?r|solid fabric)s?\b)/i, 'Plain Fabrics', 'collections/plain-fabric'],
+    [/^\W*couture\W*$|\bcouture\b.*\b(fabric|material)s?\b|\b(fabric|material)s?\b.*\bcouture\b/i, 'Couture Fabrics', 'collections/couture-fabric'],
+    [/\b(daily|every ?day)\b.*\b(fabric|material)s?\b/i, 'Daily Fabrics', 'collections/daily-fabric'],
     [/\bchiffons?\b/i, 'Chiffon', 'collections/chiffon'],
     [/\bvelvets?\b/i, 'Velvet', 'collections/velvet'],
     [/\blinens?\b/i, 'Linen Blends', 'collections/linen-blends'],

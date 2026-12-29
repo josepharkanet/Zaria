@@ -1,0 +1,135 @@
+{%- comment -%}
+  Zaria: the page for suppliers, designers and brands who want to sell here (client meeting,
+  2026-12-29). templates/page.join.liquid renders it, on the page whose address is join-zaria;
+  the footer links to it by itself once that page exists. A form sent here arrives as a normal
+  contact email, with "Join Zaria" at the top so the team can tell it from a customer's.
+  Says nothing about commission, fees or terms: the client has not set any.
+{%- endcomment -%}
+<style>
+  .zjn{background:#fff;color:#111;font-family:var(--text-font-family,'Jost'),'Jost',sans-serif}
+  .zjn *{box-sizing:border-box}
+  .zjn p,.zjn h1,.zjn h2,.zjn h3,.zjn ol,.zjn ul{margin:0;padding:0}
+  .zjn__hero{position:relative;overflow:hidden;display:flex;align-items:center;min-height:clamp(320px,34vw,520px);background:#f4f1f6}
+  .zjn__hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center}
+  /* The picture keeps its left 37% empty for the words, so they never run onto the garment. */
+  .zjn__hero-in{position:relative;z-index:1;width:37%;padding:48px clamp(20px,2.4vw,40px) 48px clamp(24px,4vw,64px)}
+  .zjn__title{font-family:var(--heading-font-family,'Jost'),'Jost',sans-serif;font-weight:400;font-size:clamp(16px,1.5vw,18px);line-height:1.2;letter-spacing:.1em;text-transform:uppercase}
+  .zjn__intro{margin-top:18px!important;font-size:clamp(15px,1.4vw,17px);line-height:1.8;color:#3d3d3d}
+  .zjn__go{display:inline-flex;align-items:center;justify-content:center;height:var(--zf-h);margin-top:26px;padding:0 34px;background:#161616;color:#fff;font-size:12px;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;transition:background .2s}
+  .zjn__go:hover{background:#7a1f34;color:#fff}
+  .zjn__wrap{max-width:1180px;margin:0 auto;padding:clamp(48px,6vw,80px) clamp(20px,4vw,48px)}
+  .zjn__h{font-family:var(--heading-font-family,'Jost'),'Jost',sans-serif;font-weight:400;font-size:clamp(20px,2vw,24px);line-height:1.3;margin-bottom:28px!important}
+  .zjn__who{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #e6e1da;border-bottom:1px solid #e6e1da;list-style:none}
+  .zjn__who li{padding:28px clamp(16px,2vw,28px)}
+  .zjn__who li + li{border-left:1px solid #e6e1da}
+  .zjn__who li:first-child{padding-left:0}
+  .zjn__who h3{font-size:16px;font-weight:500;margin-bottom:8px;color:#161616}
+  .zjn__who p{font-size:15px;line-height:1.7;color:#4a4a4a}
+  .zjn__cols{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(36px,6vw,88px);align-items:start;padding-top:0}
+  .zjn__steps{list-style:none;counter-reset:zjn}
+  .zjn__steps li{counter-increment:zjn;position:relative;padding:0 0 24px 40px;font-size:15px;line-height:1.7;color:#3d3d3d}
+  .zjn__steps li::before{content:counter(zjn);position:absolute;left:0;top:1px;width:25px;height:25px;border:1px solid #cfc7bc;border-radius:50%;font-size:13px;line-height:23px;text-align:center;color:#161616}
+  .zjn__steps li:not(:last-child)::after{content:"";position:absolute;left:12px;top:30px;bottom:3px;width:1px;background:#e6e1da}
+  .zjn__ask{margin-top:8px!important;font-size:15px;line-height:1.7;color:#4a4a4a}
+  .zjn__ask a{color:#161616;text-decoration:underline;text-underline-offset:3px}
+  .zjn__row{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--zf-gap)}
+  .zjn__f{margin-bottom:18px}
+  .zjn label{display:block;margin:0 0 var(--zf-label-gap);font-size:13px;line-height:1.4;color:#4a4a4a}
+  .zjn label i{font-style:normal;color:var(--zf-hint)}
+  .zjn input,.zjn select,.zjn textarea{width:100%;height:var(--zf-h);padding:0 var(--zf-px);border:1px solid var(--zf-line);border-radius:var(--zf-radius);background-color:var(--zf-bg);font-family:inherit;font-size:max(15px,var(--zf-size));color:var(--zf-ink);transition:border-color .18s ease,box-shadow .18s ease}
+  .zjn select{appearance:none;-webkit-appearance:none;padding-right:var(--zf-pr);background-image:var(--zf-arrow);background-repeat:no-repeat;background-position:var(--zf-arrow-pos);background-size:var(--zf-arrow-size)}
+  .zjn textarea{height:auto;min-height:130px;padding:14px var(--zf-px);line-height:1.6;resize:vertical}
+  .zjn input:hover,.zjn select:hover,.zjn textarea:hover{border-color:var(--zf-line-hover)}
+  .zjn input:focus,.zjn select:focus,.zjn textarea:focus{outline:none;border-color:var(--zf-line-focus);box-shadow:var(--zf-ring)}
+  .zjn__btn{display:inline-flex;align-items:center;justify-content:center;height:var(--zf-h);padding:0 44px;border:0;background:#161616;color:#fff;font-family:inherit;font-size:12px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:background .2s}
+  .zjn__btn:hover{background:#7a1f34}
+  .zjn__priv{margin-top:14px!important;font-size:13px;line-height:1.6;color:var(--zf-hint)}
+  .zjn__priv a{color:inherit;text-decoration:underline}
+  .zjn__note{margin-bottom:22px!important;padding:16px 18px;border:1px solid #e7ddd0;background:#f4efe9;font-size:15px;line-height:1.6}
+  @media (max-width:899px){
+    .zjn__who{grid-template-columns:1fr 1fr}
+    .zjn__who li,.zjn__who li:first-child{padding:24px 18px}
+    .zjn__who li:nth-child(odd){border-left:0;padding-left:0}
+    .zjn__who li:nth-child(n+3){border-top:1px solid #e6e1da}
+    .zjn__cols{grid-template-columns:1fr}
+  }
+  @media (max-width:749px){
+    .zjn__hero{display:block;min-height:0;background:#fff}
+    /* Tall enough that the empty left of the picture falls outside the frame. */
+    .zjn__hero-bg{position:static;height:82vw}
+    .zjn__hero-in{width:auto;margin:0;padding:30px 20px 0}
+    .zjn__go,.zjn__btn{width:100%}
+  }
+  @media (max-width:559px){
+    .zjn__who,.zjn__row{grid-template-columns:1fr}
+    .zjn__who li,.zjn__who li:first-child{padding:20px 0}
+    .zjn__who li + li{border-left:0;border-top:1px solid #e6e1da}
+  }
+</style>
+
+<div class="zjn">
+  <div class="zjn__hero">
+    <img class="zjn__hero-bg" src="{{ 'zaria-dyl-hero.jpg' | asset_url }}" alt="" width="2400" height="1200" loading="eager" fetchpriority="high">
+    <div class="zjn__hero-in">
+      <h1 class="zjn__title">Sell on Zaria</h1>
+      <p class="zjn__intro">Zaria is a UAE home for fabrics, abayas and jalabiyas. We are welcoming more suppliers, designers and fashion brands to show their work here.</p>
+      <a class="zjn__go" href="#join-form">Send your details</a>
+    </div>
+  </div>
+
+  <div class="zjn__wrap">
+    <h2 class="zjn__h">Who we are looking for</h2>
+    <ul class="zjn__who" role="list">
+      <li><h3>Fabric suppliers</h3><p>Silk, cotton, chiffon, lace and other fabrics sold by the metre.</p></li>
+      <li><h3>Fashion designers</h3><p>Your own pieces, shown under your own name.</p></li>
+      <li><h3>Abaya brands</h3><p>Abayas, jalabiyas and sheilas, ready to wear or made to order.</p></li>
+      <li><h3>Other fashion brands</h3><p>Loungewear, accessories and pieces that sit well beside modest fashion.</p></li>
+    </ul>
+  </div>
+
+  <div class="zjn__wrap zjn__cols">
+    <div>
+      <h2 class="zjn__h">How it works</h2>
+      <ol class="zjn__steps" role="list">
+        <li>Send us your details and a link to your work.</li>
+        <li>Our team looks at your products and replies to you.</li>
+        <li>If we are a good match, we agree the terms together.</li>
+        <li>We prepare your page on Zaria and show your products.</li>
+      </ol>
+      <p class="zjn__ask">Prefer to write to us? <a href="mailto:hello@zaria.ae?subject=Join%20Zaria">hello@zaria.ae</a></p>
+    </div>
+
+    <div id="join-form">
+      {%- form 'contact', id: 'zaria-join-form' -%}
+        {%- if form.posted_successfully? -%}
+          <p class="zjn__note" role="status">Thank you. We have your details and our team will reply to you.</p>
+        {%- else -%}
+          <h2 class="zjn__h">Tell us about your brand</h2>
+          {%- if form.errors -%}<div class="zjn__note" role="alert">{{ form.errors | default_errors }}</div>{%- endif -%}
+          <input type="hidden" name="contact[Enquiry]" value="Join Zaria">
+          <div class="zjn__f">
+            <label for="zjn-type">I am a</label>
+            <select id="zjn-type" name="contact[Type]" required>
+              <option value="">Please choose</option>
+              <option>Fabric supplier</option>
+              <option>Fashion designer</option>
+              <option>Abaya brand</option>
+              <option>Other fashion brand</option>
+            </select>
+          </div>
+          <div class="zjn__row">
+            <div class="zjn__f"><label for="zjn-brand">Brand or company name</label><input id="zjn-brand" type="text" name="contact[Brand]" autocomplete="organization" required></div>
+            <div class="zjn__f"><label for="zjn-name">Your name</label><input id="zjn-name" type="text" name="contact[name]" value="{{ form.name | escape }}" autocomplete="name" required></div>
+            <div class="zjn__f"><label for="zjn-email">Email</label><input id="zjn-email" type="email" name="contact[email]" value="{{ form.email | escape }}" autocomplete="email" required></div>
+            <div class="zjn__f"><label for="zjn-phone">WhatsApp number</label><input id="zjn-phone" type="tel" name="contact[WhatsApp]" autocomplete="tel" required></div>
+            <div class="zjn__f"><label for="zjn-link">Instagram or website</label><input id="zjn-link" type="text" name="contact[Instagram or website]" required></div>
+            <div class="zjn__f"><label for="zjn-place">City and country</label><input id="zjn-place" type="text" name="contact[Based in]" required></div>
+          </div>
+          <div class="zjn__f"><label for="zjn-body">What do you make or sell? <i>Your products, price range and how many you can supply</i></label><textarea id="zjn-body" name="contact[body]" required>{{ form.body | escape }}</textarea></div>
+          <button type="submit" class="zjn__btn">Send details</button>
+          <p class="zjn__priv">We use your details only to reply about joining Zaria. See our <a href="/policies/privacy-policy">Privacy Policy</a>.</p>
+        {%- endif -%}
+      {%- endform -%}
+    </div>
+  </div>
+</div>

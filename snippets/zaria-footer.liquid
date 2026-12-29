@@ -142,6 +142,8 @@
               <li><a href="/pages/our-story">Our Story</a></li>
               <li><a href="/blogs/journal">Journal</a></li>
               <li><a href="/pages/careers">Careers</a></li>
+              {%- comment -%}Suppliers and brands who want to sell here (client meeting, 2026-12-29). Shows once the page exists.{%- endcomment -%}
+              {%- if pages['join-zaria'].title != blank -%}<li><a href="/pages/join-zaria">Sell on Zaria</a></li>{%- endif -%}
               <li><a href="/pages/contact">Contact</a></li>
             </ul>
           </div>
