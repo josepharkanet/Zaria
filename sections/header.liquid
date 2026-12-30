@@ -269,8 +269,6 @@
     padding: 10px 26px;
   }
   #shopify-section-{{ section.id }} .header__dropdown-menu a:hover { color: #7a1f34 !important; }
-  /* .zar-submenu: lines that belong to the one above, so they sit in under it. Shown rather than
-     hidden behind a second hover. Daily, Couture and Plain under Fabrics use it. */
   /* The three categories keep the marks they carried in the panel. */
   #shopify-section-{{ section.id }} .header__dropdown-menu a.zar-ddlink {
     display: flex;
@@ -329,25 +327,40 @@
     white-space: nowrap;
   }
   #shopify-section-{{ section.id }} .header__dropdown-menu .zar-ddsoon:hover em { color: #a9a29a; }
-  #shopify-section-{{ section.id }} .zar-submenu { margin: 2px 0 4px; }
-  #shopify-section-{{ section.id }} .zar-submenu a {
-    position: relative;
-    padding: 7px 26px 7px 54px;
-    font-size: 11px;
-    letter-spacing: .09em;
-    color: #6f6961 !important;
+  /* Categories with the fabric groups beside it: Daily, Couture and Plain in columns, every line on
+     show at once rather than behind a second hover. */
+  #shopify-section-{{ section.id }} .zar-ddwide {
+    display: flex;
+    align-items: stretch;
+    max-width: none;
+    padding: 0;
   }
-  #shopify-section-{{ section.id }} .zar-submenu a::before {
-    content: "";
-    position: absolute;
-    left: 36px;
-    top: 50%;
-    width: 10px;
-    height: 1px;
-    background: #d9d2c8;
+  #shopify-section-{{ section.id }} .zar-ddwide > li:first-child { padding: 14px 0; min-width: 13.5rem; }
+  #shopify-section-{{ section.id }} .zar-ddgroups {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: auto 1fr;
+    column-gap: 34px;
+    padding: 22px 34px 20px 30px;
+    border-inline-start: 1px solid #efe9e4;
   }
-  #shopify-section-{{ section.id }} .zar-submenu a:hover { color: #7a1f34 !important; }
-  #shopify-section-{{ section.id }} .zar-submenu a:hover::before { background: #7a1f34; }
+  #shopify-section-{{ section.id }} .zar-ddgroup--daily-fabric { grid-row: 1 / span 2; }
+  #shopify-section-{{ section.id }} .zar-ddgroup--plain-fabric { grid-column: 2; margin-top: 16px; }
+  #shopify-section-{{ section.id }} .zar-ddgroups .zar-ddgroup a {
+    padding: 6px 0;
+    font-size: 14px;
+    letter-spacing: .03em;
+    text-transform: none;
+    white-space: nowrap;
+  }
+  #shopify-section-{{ section.id }} .zar-ddgroups .zar-ddgroup a.zar-ddgroup__head {
+    padding: 0 0 8px;
+    font-size: 13px;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: #1a1a1a !important;
+  }
+  #shopify-section-{{ section.id }} .zar-ddgroups .zar-ddgroup a.zar-ddgroup__head:hover { color: #7a1f34 !important; }
 
   #shopify-section-{{ section.id }} .zaria-mega .zaria-mega__col a { color: #6a6a6a !important; }
   #shopify-section-{{ section.id }} .zaria-mega .zaria-mega__head { color: #1a1a1a !important; }

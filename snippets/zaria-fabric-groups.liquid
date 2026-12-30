@@ -1,0 +1,83 @@
+{%- comment -%}
+  Zaria: the fabric groups and what is under each, in one list (client, 2026-12-29 and 2026-12-30).
+  Usage: {% render 'zaria-fabric-groups', view: 'panel' %}
+  view is one of
+      panel   the columns beside the Categories list        (snippets/zaria-nav-panel, desktop)
+      drawer  the lines that open in the phone menu          (snippets/zaria-nav-sub)
+      page    the lines above the grid; needs page_handle         (snippets/zaria-fabric-links)
+      group   only the handle of the group a page belongs to; needs page_handle  (sections/main-collection)
+
+  One row per group: handle ~ word ~ sub=word, sub=word. A line shows only while its collection is on
+  the shop and holds something, so Silk Zari, which the client listed under both, appears by itself
+  once there is one. The collections fill themselves: zaria-ops/fabric-groups.mjs.
+{%- endcomment -%}
+{%- capture zg_src -%}
+daily-fabric   ~ Daily   ~ cotton=Cotton, silk=Silk, silk-jacquard=Silk Jacquard, soft-cotton=Soft Cotton, chiffon=Chiffon, chiffon-zari=Chiffon Zari, silk-zari=Silk Zari, crepe=Crepe, silk-crepe=Silk Crepe, organza=Organza, linen-blends=Linen, velvet=Velvet ||
+couture-fabric ~ Couture ~ french-lace=French Lace, beaded-sequin=Beaded & Sequin, machine-embroidered=Machine Embroidered, 3d-fabric=3D, hand-painted=Hand-Painted, silk-zari=Silk Zari ||
+plain-fabric   ~ Plain   ~
+{%- endcapture -%}
+{%- assign zg_rows = zg_src | split: '||' -%}
+
+{%- comment -%}Which group this page is in. The first one wins, which only matters for Silk Zari.{%- endcomment -%}
+{%- assign zg_mine = '' -%}
+{%- if page_handle != blank -%}
+  {%- for zg_row in zg_rows -%}
+    {%- assign zg_f = zg_row | split: '~' -%}
+    {%- assign zg_h = zg_f[0] | strip -%}
+    {%- capture zg_all -%},{{ zg_h }}{%- assign zg_subs = zg_f[2] | split: ',' -%}{%- for zg_s in zg_subs -%}{%- assign zg_p = zg_s | split: '=' -%},{{ zg_p[0] | strip }}{%- endfor -%},{%- endcapture -%}
+    {%- assign zg_key = ',' | append: page_handle | append: ',' -%}
+    {%- if zg_all contains zg_key -%}{%- assign zg_mine = zg_h -%}{%- break -%}{%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+
+{%- if view == 'group' -%}
+  {{- zg_mine -}}
+{%- else -%}
+  {%- assign zg_page_subs = '' -%}
+  {%- for zg_row in zg_rows -%}
+    {%- assign zg_f = zg_row | split: '~' -%}
+    {%- assign zg_h = zg_f[0] | strip -%}
+    {%- assign zg_w = zg_f[1] | strip -%}
+    {%- assign zg_n = collections[zg_h].all_products_count | default: 0 -%}
+    {%- if zg_n == 0 -%}{%- continue -%}{%- endif -%}
+    {%- capture zg_lines -%}
+      {%- if view != 'page' or zg_h == zg_mine -%}
+        {%- assign zg_subs = zg_f[2] | split: ',' -%}
+        {%- for zg_s in zg_subs -%}
+          {%- assign zg_p = zg_s | split: '=' -%}
+          {%- assign zg_sh = zg_p[0] | strip -%}
+          {%- if zg_sh == blank -%}{%- continue -%}{%- endif -%}
+          {%- assign zg_sn = collections[zg_sh].all_products_count | default: 0 -%}
+          {%- if zg_sn == 0 -%}{%- continue -%}{%- endif -%}
+          {%- if view == 'drawer' -%}
+            <a href="{{ routes.root_url }}collections/{{ zg_sh }}">{{ zg_p[1] | strip | escape }}</a>
+          {%- else -%}
+            <li><a href="{{ routes.root_url }}collections/{{ zg_sh }}"{% if view == 'page' and zg_sh == page_handle %} aria-current="page"{% endif %}>{{ zg_p[1] | strip | escape }}</a></li>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    {%- endcapture -%}
+    {%- assign zg_lines = zg_lines | strip -%}
+
+    {%- case view -%}
+      {%- when 'panel' -%}
+        <div class="zar-ddgroup zar-ddgroup--{{ zg_h }}">
+          <a href="{{ routes.root_url }}collections/{{ zg_h }}" class="zar-ddgroup__head">{{ zg_w }} Fabrics</a>
+          {%- if zg_lines != blank -%}<ul class="unstyled-list" role="list">{{ zg_lines }}</ul>{%- endif -%}
+        </div>
+      {%- when 'drawer' -%}
+        {%- if zg_lines != blank -%}
+          <details class="zar-subgroup">
+            <summary>{{ zg_w }}{%- render 'icon', icon: 'chevron-right', width: 10, direction_aware: true -%}</summary>
+            <div class="zar-subgroup__lines"><a href="{{ routes.root_url }}collections/{{ zg_h }}">All {{ zg_w }}</a>{{ zg_lines }}</div>
+          </details>
+        {%- else -%}
+          <a class="zar-subsub" href="{{ routes.root_url }}collections/{{ zg_h }}">{{ zg_w }}</a>
+        {%- endif -%}
+      {%- when 'page' -%}
+        {%- if zg_lines != blank -%}{%- assign zg_page_subs = zg_lines -%}{%- endif -%}
+        <li><a href="{{ routes.root_url }}collections/{{ zg_h }}"{% if zg_h == page_handle %} aria-current="page"{% elsif zg_h == zg_mine %} aria-current="true"{% endif %}>{{ zg_w }}</a></li>
+    {%- endcase -%}
+  {%- endfor -%}
+  {%- if view == 'page' -%}||{{ zg_page_subs }}{%- endif -%}
+{%- endif -%}

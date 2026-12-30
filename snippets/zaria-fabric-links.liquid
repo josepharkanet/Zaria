@@ -3,12 +3,16 @@
   them, so neither a shopper nor Google could reach them (SEO plan, 2026-12-26). One quiet line that
   wraps on a wide screen and slides sideways on a phone. handle ~ label, separated by ||.
 
-  The three groups, Daily, Couture and Plain, stand on a line of their own above the types (client
-  meeting, 2026-12-29). Both lines are on the group pages as well, with the page you are on
-  underlined, so a shopper can step from one group to the next. A group with nothing on the shop
-  is left out, and with no groups at all the line goes too.
+  The groups, Daily, Couture and Plain, stand on a line of their own above (client meeting,
+  2026-12-29). On a group's page, and on any page under it, the second line is that group's own sub
+  categories instead of the types (client, 2026-12-30), with the page you are on underlined. The list
+  is in snippets/zaria-fabric-groups. A page that is in no group, and is not All Fabrics, gets nothing.
 {%- enddoc -%}
-{%- assign zfl_groups = 'daily-fabric ~ Daily || couture-fabric ~ Couture || plain-fabric ~ Plain' -%}
+{%- capture zfl_src -%}{%- render 'zaria-fabric-groups', view: 'page', page_handle: collection.handle -%}{%- endcapture -%}
+{%- assign zfl_parts = zfl_src | split: '||' -%}
+{%- assign zfl_group_links = zfl_parts[0] | strip -%}
+{%- assign zfl_subs = zfl_parts[1] | strip -%}
+{%- if zfl_group_links contains 'aria-current' or collection.handle == 'all-fabrics' -%}
 {%- assign zfl_rows = 'silk ~ Silk || silk-blends ~ Silk Blends || tencel-silk-jacquard ~ Tencel Silk Jacquard || cotton ~ Cotton || chiffon ~ Chiffon || velvet ~ Velvet || linen-blends ~ Linen Blends || embellished ~ Embellished || tulle-3d-work ~ Tulle & 3D Work || hand-painted ~ Hand-Painted || kids-fabric ~ Kids Fabric' | split: '||' -%}
 <style>
   .zfl { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; margin: 0; padding: 18px 0 0; list-style: none; }
@@ -28,18 +32,10 @@
   }
 </style>
 <nav aria-label="Fabric types">
-  {%- capture zfl_group_links -%}
-    {%- assign zfl_group_rows = zfl_groups | split: '||' -%}
-    {%- for zfl_row in zfl_group_rows -%}
-      {%- assign zfl_f = zfl_row | split: '~' -%}
-      {%- assign zfl_h = zfl_f[0] | strip -%}
-      {%- assign zfl_n = collections[zfl_h].all_products_count | default: 0 -%}
-      {%- if zfl_n > 0 -%}
-        <li><a href="{{ routes.root_url }}collections/{{ zfl_h }}"{% if collection.handle == zfl_h %} aria-current="page"{% endif %}>{{ zfl_f[1] | strip | escape }}</a></li>
-      {%- endif -%}
-    {%- endfor -%}
-  {%- endcapture -%}
   {%- if zfl_group_links != blank -%}<ul class="zfl zfl--groups" role="list">{{ zfl_group_links }}</ul>{%- endif -%}
+  {%- if zfl_subs != blank -%}
+    <ul class="zfl" role="list">{{ zfl_subs }}</ul>
+  {%- else -%}
   <ul class="zfl" role="list">
     {%- for zfl_row in zfl_rows -%}
       {%- assign zfl_f = zfl_row | split: '~' -%}
@@ -51,4 +47,6 @@
       {%- endif -%}
     {%- endfor -%}
   </ul>
+  {%- endif -%}
 </nav>
+{%- endif -%}

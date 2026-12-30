@@ -189,9 +189,8 @@
         {%- endcomment -%}
         <h1 class="sr-only">{{ collection.metafields.custom.heading.value | default: collection.title | escape }}{% if current_tags.size > 0 %}: {{ current_tags | join: ', ' | capitalize | escape }}{% endif %}</h1>
 
-        {%- if collection.handle == 'all-fabrics' or collection.handle == 'daily-fabric' or collection.handle == 'couture-fabric' or collection.handle == 'plain-fabric' -%}
-          {%- render 'zaria-fabric-links', collection: collection -%}
-        {%- endif -%}
+        {%- comment -%}Writes nothing on a page that is not a fabric page{%- endcomment -%}
+        {%- render 'zaria-fabric-links', collection: collection -%}
         {%- if collection.metafields.custom.note != blank -%}
           <p class="zar-colnote">{{ collection.metafields.custom.note.value | default: collection.metafields.custom.note | escape }}</p>
           <style>.zar-colnote{margin:0;padding:18px 0 0;text-align:center;font-size:14px;line-height:1.7;color:#4a4a4a}</style>
@@ -428,6 +427,7 @@
                   collection-mobile-layout="{{ products_mobile_grid_mode }}"
                   collection-desktop-layout="{{ products_desktop_grid_mode }}"
                 >
+                  {%- capture zk_group -%}{%- render 'zaria-fabric-groups', view: 'group', page_handle: collection.handle -%}{%- endcapture -%}
                   {% liquid
                     assign offers_seen = ','
                     if offers_inject
@@ -443,8 +443,9 @@
                     # Nothing is held back unless the Kids page exists and has something on it, so a
                     # short length can never drop off the shop altogether.
                     assign zk_on = false
-                    # Couture keeps its short lengths: there are only a few of them, and they are why people open it.
-                    if collection.handle != 'kids-fabric' and collection.handle != 'kids-fabric-picks' and collection.handle != 'couture-fabric'
+                    # Couture and the pages under it keep their short lengths: there are only a few of
+                    # them, and they are why people open it.
+                    if collection.handle != 'kids-fabric' and collection.handle != 'kids-fabric-picks' and zk_group != 'couture-fabric'
                       assign zk_live = collections['kids-fabric'].all_products_count | default: 0
                       if zk_live > 0
                         assign zk_on = true
@@ -452,7 +453,22 @@
                     endif
                     assign zk_held = 0
 
+                    # Most of Couture is sold out, so what can be bought comes first there, unless the
+                    # shopper picks a sort: the grid is walked twice, in stock and then the rest.
+                    assign zc_passes = 1
+                    if zk_group == 'couture-fabric' and collection.sort_by == blank
+                      assign zc_passes = 2
+                    endif
+
+                    for zc_pass in (1..zc_passes)
                     for product in collection.products
+                      if zc_passes == 2
+                        if zc_pass == 1 and product.available == false
+                          continue
+                        elsif zc_pass == 2 and product.available
+                          continue
+                        endif
+                      endif
                       if zk_on and product.tags contains 'Fabric'
                         assign zk_v = product.variants.first
                         if zk_v.inventory_management != blank and zk_v.inventory_quantity > 0 and zk_v.inventory_quantity < 6
@@ -469,6 +485,7 @@
                         endfor
                         render 'product-card', product: product, reveal: settings.stagger_products_apparition, position: forloop.index, hide_product_information: section.settings.hide_product_information, stacked: true
                       endunless
+                    endfor
                     endfor
 
                     # Longer fabrics the team wants in both places: tag them "Kids Fabric" and the

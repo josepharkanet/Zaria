@@ -13,9 +13,9 @@
   collection count so it appears by itself the day an abaya is tagged for it, rather than
   sending anyone to an empty page in the meantime.
 
-  Fabrics carries its three groups under it, Daily, Couture and Plain (client meeting,
-  2026-12-29). Each is a collection that fills itself, and its line shows only while that
-  collection is on the shop and holds something.
+  The fabric groups, Daily, Couture and Plain, with their sub categories, stand in columns beside
+  the Categories list (client, 2026-12-30). They come from snippets/zaria-fabric-groups; with none
+  of them on the shop the list is the short dropdown it always was.
 {%- endcomment -%}
 {%- assign zp_mto_abaya = collections['made-to-order-abaya'].all_products_count | default: 0 -%}
 {%- assign zp_kids = collections['kids-fabric'].all_products_count | default: 0 -%}
@@ -40,26 +40,20 @@
     </ul>
 
   {%- when 'categories' -%}
-    <ul class="header__dropdown-menu unstyled-list" role="list">
-      <li><a href="{{ routes.root_url }}collections/all-fabrics" class="link-faded-reverse zar-ddlink">{% render 'zaria-mega-icon', name: 'silk' %}Fabrics</a>
-        {%- assign zp_groups = 'daily-fabric ~ Daily || couture-fabric ~ Couture || plain-fabric ~ Plain' | split: '||' -%}
-        {%- capture zp_group_links -%}
-          {%- for zp_g in zp_groups -%}
-            {%- assign zp_gc = zp_g | split: '~' -%}
-            {%- assign zp_gh = zp_gc[0] | strip -%}
-            {%- assign zp_gn = collections[zp_gh].all_products_count | default: 0 -%}
-            {%- if zp_gn > 0 -%}<li><a href="{{ routes.root_url }}collections/{{ zp_gh }}">{{ zp_gc[1] | strip }}</a></li>{%- endif -%}
-          {%- endfor -%}
-        {%- endcapture -%}
-        {%- if zp_group_links != blank -%}<ul class="zar-submenu unstyled-list" role="list" aria-label="Fabric groups">{{ zp_group_links }}</ul>{%- endif -%}
-      </li>
-      {%- if zp_kids > 0 -%}
-        <li><a href="{{ routes.root_url }}collections/kids-fabric" class="link-faded-reverse zar-ddlink">{% render 'zaria-mega-icon', name: 'kids' %}Kids Fabric</a></li>
-      {%- endif -%}
-      <li><a href="{{ routes.root_url }}collections/abayas" class="link-faded-reverse zar-ddlink">{% render 'zaria-mega-icon', name: 'abaya' %}Abaya</a></li>
-      <li><a href="{{ routes.root_url }}collections/jalabiya" class="link-faded-reverse zar-ddlink">{% render 'zaria-mega-icon', name: 'jalabiya' %}Jalabiya</a></li>
-      <li><a href="{{ routes.root_url }}collections/accessories" class="link-faded-reverse zar-ddlink">{% render 'zaria-mega-icon', name: 'veil' %}Sheila</a></li>
-      <li><span class="zar-ddlink zar-ddsoon">{% render 'zaria-mega-icon', name: 'perfume' %}Fragrances<em>Coming soon</em></span></li>
+    {%- capture zp_groups -%}{%- render 'zaria-fabric-groups', view: 'panel' -%}{%- endcapture -%}
+    {%- assign zp_groups = zp_groups | strip -%}
+    <ul class="header__dropdown-menu unstyled-list{% if zp_groups != blank %} zar-ddwide{% endif %}" role="list">
+      <li><ul class="unstyled-list" role="list">
+        <li><a href="{{ routes.root_url }}collections/all-fabrics" class="link-faded-reverse zar-ddlink">{% render 'zaria-mega-icon', name: 'silk' %}Fabrics</a></li>
+        {%- if zp_kids > 0 -%}
+          <li><a href="{{ routes.root_url }}collections/kids-fabric" class="link-faded-reverse zar-ddlink">{% render 'zaria-mega-icon', name: 'kids' %}Kids Fabric</a></li>
+        {%- endif -%}
+        <li><a href="{{ routes.root_url }}collections/abayas" class="link-faded-reverse zar-ddlink">{% render 'zaria-mega-icon', name: 'abaya' %}Abaya</a></li>
+        <li><a href="{{ routes.root_url }}collections/jalabiya" class="link-faded-reverse zar-ddlink">{% render 'zaria-mega-icon', name: 'jalabiya' %}Jalabiya</a></li>
+        <li><a href="{{ routes.root_url }}collections/accessories" class="link-faded-reverse zar-ddlink">{% render 'zaria-mega-icon', name: 'veil' %}Sheila</a></li>
+        <li><span class="zar-ddlink zar-ddsoon">{% render 'zaria-mega-icon', name: 'perfume' %}Fragrances<em>Coming soon</em></span></li>
+      </ul></li>
+      {%- if zp_groups != blank -%}<li class="zar-ddgroups">{{ zp_groups }}</li>{%- endif -%}
     </ul>
 
   {%- when 'ready-to-wear' -%}
